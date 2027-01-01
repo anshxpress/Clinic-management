@@ -1,0 +1,783 @@
+.admin-layout {
+  --gutter: clamp(16px, 2.4vw, 40px);
+  --space: clamp(16px, 1.8vw, 28px);
+  --line: #dbe4ef;
+  --ink: #173454;
+  --blue: #1267aa;
+  --bar: 66px;
+  color: var(--ink);
+  background: #f4f7fb;
+  min-height: 100dvh;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+.admin-layout
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    button,
+    input,
+    select,
+    textarea,
+    a,
+    label,
+    span,
+    div,
+    td,
+    th,
+    small
+  ) {
+  font-family: inherit;
+}
+.admin-layout :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #4094d6;
+  outline-offset: 2px;
+}
+.admin-layout :is(a, button) {
+  touch-action: manipulation;
+}
+.admin-layout svg {
+  flex-shrink: 0;
+}
+.admin-layout .admin-header {
+  position: sticky;
+  inset: 0 0 auto;
+  z-index: 30;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  height: var(--bar);
+}
+.admin-bar,
+.admin-grid {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.admin-bar,
+.admin-bar :is(a, button),
+.admin-drawer > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-bar {
+  height: 100%;
+}
+.admin-bar :is(a, button),
+.admin-drawer > button {
+  justify-content: center;
+  min-height: 42px;
+  min-width: 42px;
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+  text-decoration: none;
+  color: #365675;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.admin-bar .admin-brand {
+  margin-right: auto;
+  padding-inline: 0;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  font-size: 19px;
+  font-weight: 750;
+}
+.admin-brand svg {
+  color: var(--blue);
+}
+.admin-bar :is(button, a:not(.admin-brand)):hover,
+.admin-drawer > button:hover {
+  background: #eff5fc;
+}
+.admin-bar .admin-menu {
+  display: none;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: clamp(230px, 18vw, 266px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space);
+  padding-block: var(--space) 60px;
+}
+.admin-grid > .clinic-sidebar {
+  position: sticky;
+  top: calc(var(--bar) + var(--space));
+  max-height: calc(100dvh - var(--bar) - var(--space) - 16px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c4d4e4 transparent;
+  padding: 12px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.admin-layout nav[aria-label="Clinic navigation"] a {
+  display: flex;
+  gap: 11px;
+  padding: 10px 12px;
+  color: #36516f;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  align-items: center;
+  border-radius: 8px;
+}
+.admin-layout nav[aria-label="Clinic navigation"] a:is(:hover, [aria-current]) {
+  color: #075e9f;
+  background: #e6f2ff;
+}
+.admin-layout nav h6 {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #607992;
+  letter-spacing: 0.1em;
+  margin: 17px 12px 6px;
+}
+.admin-layout .clinic-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  padding: 4px 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.clinic-user small {
+  display: block;
+  font-weight: 450;
+  color: #5a728a;
+  text-transform: capitalize;
+}
+.clinic-user > span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+}
+#clinic-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(330px, 92vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+#clinic-menu::backdrop {
+  background: #0a284862;
+}
+body:has(#clinic-menu[open]) {
+  overflow: hidden;
+}
+.admin-drawer {
+  padding: 16px;
+}
+.admin-drawer > button {
+  position: absolute;
+  top: 17px;
+  right: 12px;
+}
+.admin-drawer .clinic-user {
+  padding-right: 46px;
+}
+.admin-drawer nav a {
+  min-height: 44px;
+}
+
+/* All pages use the same available content width, including form and detail views. */
+.admin-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.admin-main
+  :is(
+    .dashboard_content,
+    .admin-panel,
+    .fields > *,
+    .summary > *,
+    form,
+    fieldset,
+    details,
+    .grid > *,
+    .flex > *
+  ) {
+  min-width: 0;
+}
+.admin-main .dashboard_content {
+  margin: 0;
+  padding: 0;
+}
+.admin-main h1,
+.admin-main .admin-toolbar h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 720;
+  color: var(--ink);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  margin: 0 0 20px;
+  text-transform: none;
+}
+.admin-main .admin-panel,
+.admin-main .clinic :is(article, .panel) {
+  background: white;
+  padding: clamp(16px, 2.1cqi, 26px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 3px 10px #20385505;
+}
+.admin-toolbar,
+.patient-actions,
+.report-controls,
+.report-controls nav,
+.report-dates,
+.admin-main .clinic .summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-toolbar,
+.report-controls,
+.overview .clinic .summary {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.admin-main :is(.admin-toolbar, .summary) :is(h1, h2) {
+  margin: 0;
+}
+.admin-main
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  min-height: 42px;
+  height: auto;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 10px 12px;
+  background-color: #fff;
+  border-radius: 8px;
+  color: #193451;
+  border: 1px solid #c8d6e4;
+}
+.admin-main select {
+  padding-right: 28px;
+}
+.admin-main input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.admin-main button {
+  max-width: 100%;
+  white-space: normal;
+}
+.admin-main
+  :is(
+    .common_btn,
+    .admin-toolbar button,
+    .admin-form button[type="submit"],
+    .visit-search button,
+    .visit-date button,
+    .report-controls button
+  ) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background: var(--blue);
+  color: white;
+  min-height: 42px;
+  height: auto;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: none;
+}
+.admin-main .common_btn::before,
+.admin-main .common_btn::after {
+  display: none;
+}
+.admin-main
+  :is(
+    .visit-date button,
+    .visit-search button,
+    .report-controls button,
+    .admin-form .admin-toolbar button
+  ) {
+  color: #145d99;
+  background: #edf5fc;
+}
+.admin-main .report-controls button[aria-pressed="true"] {
+  color: white;
+  background: var(--blue);
+}
+.admin-main
+  :is(.admin-toolbar, .visit-date, .visit-search, .report-controls)
+  button:hover {
+  filter: brightness(0.93);
+}
+.admin-main .clinic .fields,
+.patient-facts,
+.recent-patients {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 16px;
+}
+.admin-main .recent-patients {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+.admin-main .recent-patients > div {
+  min-width: 0;
+}
+.admin-main .clinic .fields label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.patient-facts :is(dd, dt) {
+  margin: 0;
+}
+.patient-facts dt {
+  color: #5a728a;
+  font-size: 13px;
+}
+.admin-main .account-password {
+  display: grid;
+  gap: 16px;
+  max-width: 500px;
+}
+.admin-main .account-password .show-password {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.admin-main .account-password button {
+  justify-self: start;
+}
+.admin-main .overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 12px 20px;
+}
+.admin-main .overview-metrics .panel {
+  margin: 0;
+  text-decoration: none;
+}
+.admin-main .overview-metrics .panel:hover {
+  border-color: #5f9ace;
+}
+.admin-main .overview-metrics .panel h2 {
+  font-size: clamp(21px, 2.5cqi, 28px);
+  margin: 6px 0 0;
+}
+.admin-main .overview-metrics small {
+  font-size: 14px;
+  font-weight: 550;
+}
+.admin-main .doctor-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  padding: 0;
+}
+.admin-main .doctor-facts li {
+  list-style: none;
+}
+.admin-main .doctor-facts span {
+  display: block;
+  color: #617890;
+  font-size: 13px;
+}
+.admin-main .patient-actions input {
+  flex: 1 1 190px;
+}
+.admin-main .appointment-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(248px, 1.25fr);
+  gap: 12px;
+}
+.admin-main :is(.visit-date, .visit-search) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.admin-main .visit-search {
+  margin: 12px 0 18px;
+}
+.admin-main :is(.visit-date, .visit-search) button {
+  flex: 0 0 42px;
+  padding: 8px;
+}
+.admin-main .report-dates > div {
+  flex: 1 1 175px;
+  min-width: 0;
+}
+.admin-main .report-dates label {
+  min-width: 44px;
+  color: #425976;
+  font-size: 14px;
+}
+.admin-main .report-metric span:first-child {
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #47607b;
+  line-height: 1.3;
+}
+.admin-main .report-metric span:last-child {
+  font-size: clamp(18px, 2.2cqi, 25px);
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: auto;
+}
+.admin-main .report-metric {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.admin-main .report-overview {
+  padding-bottom: 12px;
+}
+.admin-main .peak-table {
+  width: 100%;
+  font-size: 14px;
+  table-layout: fixed;
+  min-width: 380px;
+}
+.admin-main .peak-table :is(th, td) {
+  padding: 10px 2px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.admin-main .peak-table th:first-child {
+  position: sticky;
+  left: 0;
+  width: 62px;
+  background: #f6f9fc;
+}
+.admin-main .admin-category-form {
+  padding: clamp(16px, 3vw, 28px);
+  width: min(420px, 100%);
+}
+.admin-main .price-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-main .clinic .price-tabs button {
+  margin: 0;
+}
+.admin-main .report-controls {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.admin-main .report-body h3 {
+  font-size: 18px;
+}
+.admin-main .admin-form form {
+  display: grid;
+  gap: 16px;
+}
+.admin-main .admin-form form > * {
+  min-width: 0;
+  margin-block: 0;
+}
+.admin-main .admin-form form > .flex {
+  flex-wrap: wrap;
+}
+.admin-main .admin-form :is(label, .form-label) {
+  font-size: 14px;
+  font-weight: 600;
+  color: #425976;
+}
+.admin-main .fixed.inset-0 {
+  padding: 14px;
+  z-index: 100;
+  overflow: auto;
+}
+.admin-main .fixed.inset-0 > div {
+  max-width: 100%;
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+}
+.admin-main .modal-content {
+  gap: 6px;
+}
+.admin-main .modal-content h3 {
+  font-size: 21px;
+}
+.admin-main .modal-content label {
+  font-size: 14px;
+}
+.admin-main .pagination {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-main .row.mt_60 {
+  margin-top: 16px !important;
+}
+.admin-main :is(.table-responsive, .overflow-x-auto, .scroll) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.admin-main table[data-records] {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto !important;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.admin-main table[data-records] :is(th, td) {
+  width: auto !important;
+  min-width: 78px !important;
+  vertical-align: middle;
+  padding: 12px 10px !important;
+  white-space: normal;
+  border-block: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.admin-main table[data-records] th {
+  font-size: 12px;
+  font-weight: 650;
+  color: #4a637d;
+  background: #f1f6fa;
+  text-transform: capitalize;
+}
+.admin-main table[data-records] td p {
+  font-size: 14px;
+  margin: 0;
+  padding: 0 !important;
+}
+.admin-main table[data-records] td select {
+  min-width: 130px;
+}
+.admin-main table[data-records] td button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px !important;
+  width: auto;
+  min-height: 34px;
+  margin: 3px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-main .admin-panel td button[class*="bg-blue"] {
+  background: #e6f2ff;
+  color: #115c9d;
+}
+.admin-main .admin-panel td button[class*="bg-red"] {
+  background: #ffedf0;
+  color: #a52a3c;
+}
+.admin-main .admin-panel td button[class*="bg-green"] {
+  background: #e0f6ee;
+  color: #086958;
+}
+.admin-main table[data-records] tr:hover td {
+  background: #f7fbff;
+}
+@media (max-width: 1023px) {
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-grid > .clinic-sidebar {
+    display: none;
+  }
+  .admin-bar .admin-menu {
+    display: flex;
+    margin-left: -8px;
+  }
+}
+@media (max-width: 620px) {
+  .admin-layout {
+    --bar: 58px;
+    --gutter: 12px;
+    --space: 14px;
+  }
+  .admin-bar {
+    gap: 2px;
+  }
+  .admin-bar :is(a, button) {
+    padding: 7px;
+  }
+  .admin-bar .admin-brand {
+    font-size: 16px;
+    line-height: 1.1;
+    justify-content: flex-start;
+  }
+  .admin-bar :is(a, button) span,
+  .admin-brand svg {
+    display: none;
+  }
+  .admin-main
+    :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    font-size: 16px;
+  }
+  .admin-main .admin-toolbar > :is(div, button),
+  .admin-main .admin-toolbar div button {
+    width: 100%;
+  }
+  .admin-main .admin-toolbar {
+    gap: 12px;
+  }
+  .admin-main .report-controls nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .admin-main .report-controls button {
+    padding-inline: 6px;
+  }
+  .admin-main .clinic :is(button, a.action) {
+    margin-right: 3px;
+    padding-inline: 12px;
+  }
+}
+@container (max-width: 710px) {
+  .admin-main .price-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-main .clinic .price-tabs button {
+    padding-inline: 6px;
+  }
+  .admin-main .overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .admin-main .overview-metrics > * {
+    padding: 12px !important;
+  }
+  .admin-main .appointment-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-main .visit-date {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width: 340px) {
+  .admin-main .reports .overview-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-main .overview-metrics small {
+    font-size: 13px;
+  }
+}
+@container (max-width: 440px) {
+  .admin-main .appointment-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-main .clinic .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 800px) {
+  .admin-main table[data-records],
+  .admin-main table[data-records] tbody {
+    display: block;
+    border: none !important;
+  }
+  .admin-main table[data-records] :is(thead, tr:has(> th)) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .admin-main table[data-records] tr:not(:has(th)) {
+    display: block;
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .admin-main table[data-records] td[data-label] {
+    display: block;
+    border: 0;
+    box-shadow: none;
+    padding: 8px 0 !important;
+    overflow-wrap: anywhere;
+    text-align: left !important;
+    min-width: 0 !important;
+    max-width: none;
+    min-height: 36px;
+  }
+  .admin-main table[data-records] td[data-label] + td {
+    border-top: 1px solid #edf1f7;
+  }
+  .admin-main table[data-records] td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: #58718a;
+    text-transform: capitalize;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .admin-main table[data-records] td[data-label]:empty {
+    display: none;
+  }
+  .admin-main table[data-records] td button:not([hidden]) {
+    min-height: 40px;
+  }
+  .admin-main table[data-records] td[colspan] {
+    display: block;
+    width: 100% !important;
+    border: 0;
+  }
+  .admin-main table[data-records] td[data-label] > .flex {
+    justify-content: flex-start;
+  }
+}
+@container (min-width:500px) and (max-width:800px) {
+  .admin-main table[data-records] tr:not(:has(th)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+  .admin-main table[data-records] td:is([colspan], [data-label="Actions"]) {
+    grid-column: 1/-1;
+  }
+}
+@media print {
+  .admin-header,
+  .clinic-sidebar,
+  #clinic-menu {
+    display: none !important;
+  }
+  .admin-grid {
+    display: block;
+    padding: 0;
+  }
+  .admin-main {
+    container-type: normal;
+  }
+}

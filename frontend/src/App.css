@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+* {
+  padding: 0;
+  margin: 0;
+  font-family: "Roboto", sans-serif;
+}
+
+.printContent {
+  display: none;
+
+  @media print {
+    display: block;
+  }
+}
+
+@keyframes zoom_animi {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+.zoom-image {
+  animation: zoom_animi 2s linear infinite alternate;
+}
+
+@media (max-width: 576px) {
+  .subscrib_form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 50px !important;
+    width: 100% !important;
+  }
+
+  .subscrib_form input {
+    width: 100% !important;
+    margin-bottom: 45px !important;
+  }
+
+  .subscrib_btn {
+    width: 100% !important;
+    background: #0097ff !important;
+    white-space: nowrap !important;
+    margin-top: 45px !important;
+  }
+}
+
+.payment-input {
+  max-width: fit-content !important;
+}
+
+
+/* shimmer effect on overview */
+@keyframes shimmer {
+  0% { background-position: -500px 0; }
+  100% { background-position: 500px 0; }
+}
+
+.dashboard_skeleton {
+  padding: 20px;
+}
+
+.skeleton-title {
+  width: 200px;
+  height: 22px;
+  margin-bottom: 25px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f3f3f3 37%, #e0e0e0 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.skeleton-card {
+  height: 110px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f3f3f3 37%, #e0e0e0 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.skeleton-profile {
+  margin-top: 30px;
+}
+
+.skeleton-line {
+  height: 16px;
+  width: 60%;
+  margin-bottom: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f3f3f3 37%, #e0e0e0 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@media (max-width: 576px) {
+  .helpline_contact {
+    flex-direction: column;
+  }
+
+  .helpline_contact li {
+    width: 100%;
+  }
+
+  .helpline_contact_text {
+    width: 100%;
+  }
+}
+
+.single_team {
+  position: relative;
+  top: -20px;          
+  margin-bottom: 40px; 
+}
+
+
+@media (max-width: 576px) {
+  .about_text,
+  .about_content,
+  .about_us_text {
+    margin-top:120x;   
+  }
+}

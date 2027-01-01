@@ -1,0 +1,215 @@
+.clinic-shell {
+  padding: 34px 3vw 80px;
+  background: #f4f7fb;
+  min-height: 100vh;
+}
+.clinic {
+  color: #17304a;
+  font:
+    400 15px/1.55 system-ui,
+    sans-serif;
+  min-width: 0;
+}
+.clinic h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  margin: 0 0 20px;
+  color: #163052;
+}
+.clinic h2 {
+  font-size: 19px;
+  color: #163052;
+  font-weight: 700;
+  margin: 0 0 15px;
+}
+.clinic h3 {
+  font-size: 16px;
+  margin: 12px 0;
+  font-weight: 650;
+}
+.clinic article,
+.clinic .panel {
+  display: block;
+  background: white;
+  border: 1px solid #dce5ef;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px #20385505;
+  padding: clamp(14px, 2vw, 25px);
+  margin-bottom: 18px;
+}
+.clinic .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 12px 0;
+}
+.clinic label {
+  display: grid;
+  gap: 5px;
+  color: #425976;
+  font-size: 13px;
+  font-weight: 600;
+  width: 100%;
+}
+.clinic :is(input, select, textarea),
+.booking-slots select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #c8d6e4;
+  background: white;
+  border-radius: 8px;
+  color: #172d44;
+  font: 400 15px/1.4 system-ui;
+  padding: 10px;
+  height: auto;
+  outline-offset: 2px;
+}
+.clinic textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.clinic :is(input, select, textarea):focus {
+  outline: 2px solid #3288d7;
+}
+.clinic input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+}
+.clinic button,
+.clinic a.action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  background: #1167aa;
+  border: 1px solid transparent;
+  color: white;
+  border-radius: 8px;
+  font: 600 14px/1.3 system-ui;
+  padding: 10px 15px;
+  margin: 4px 6px 4px 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+.clinic button.secondary,
+.clinic a.action {
+  color: #145d99;
+  background: #edf6ff;
+  border-color: #d1e7fb;
+}
+.clinic button.danger {
+  color: #ac2f40;
+  background: #fff1f2;
+}
+.clinic button:hover {
+  filter: brightness(0.93);
+}
+.clinic button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.clinic .scroll {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.clinic table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.clinic :is(td, th) {
+  text-align: left;
+  vertical-align: middle;
+  padding: 11px 10px;
+  border-bottom: 1px solid #e3eaf1;
+  white-space: normal;
+  min-width: 85px;
+  overflow-wrap: anywhere;
+}
+.clinic th {
+  font-size: 12px;
+  background: #f4f7fb;
+  color: #465f77;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.clinic p,
+.clinic small {
+  color: #50657c;
+  line-height: 1.6;
+  margin: 5px 0 12px;
+}
+.clinic .summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.clinic .summary strong {
+  color: #076b66;
+  font-size: 20px;
+}
+.clinic details > summary {
+  font-weight: 600;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.clinic .pill {
+  padding: 4px 10px;
+  border-radius: 18px;
+  background: #e0f6f0;
+  color: #0a6559;
+  font-size: 13px;
+  font-weight: 650;
+}
+.clinic .warning {
+  color: #a34412;
+}
+.booking-slots select {
+  margin-bottom: 10px;
+}
+@media (max-width: 990px) {
+  .clinic-shell {
+    padding: 24px 0 30px;
+  }
+}
+@media print {
+  .clinic button,
+  .clinic .no-print,
+  .clinic a {
+    display: none !important;
+  }
+  .clinic article {
+    box-shadow: none;
+    border: none;
+  }
+  .clinic .scroll {
+    overflow: visible;
+  }
+  .clinic td {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 991px) {
+  nav.navbar.main_menu {
+    height: auto;
+    min-height: 70px;
+    padding-block: 0;
+  }
+  nav.navbar.main_menu > .container {
+    margin-block: 0;
+    padding-block: 8px;
+    min-height: 70px;
+    background: #fff;
+  }
+}
+.appoinment_form .booking-slots select {
+  border-radius: 25px;
+  padding: 12px 18px;
+}

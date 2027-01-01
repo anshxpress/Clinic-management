@@ -1,0 +1,76 @@
+name: clinic-online
+
+x-clinic: &clinic
+  image: clinic-online-app:local
+  build:
+    context: ..
+    dockerfile: Dockerfile
+  environment:
+    CLINIC_DOMAIN: ${CLINIC_DOMAIN:?Provide the clinic domain}
+    CLINIC_OWNER: anshulgupta@admin
+  volumes:
+    - files:/app/uploads
+  depends_on:
+    mysql:
+      condition: service_healthy
+  networks: [database]
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: clinic
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+      MYSQL_ROOT_HOST: "%"
+    secrets: [mysql_root]
+    volumes:
+      - database:/var/lib/mysql
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+  install:
+    <<: *clinic
+    profiles: [setup]
+    secrets: [mysql_root]
+    command: ["node","online/start.js","install"]
+  app:
+    <<: *clinic
+    restart: unless-stopped
+    networks: [database,web]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CLINIC_DOMAIN: ${CLINIC_DOMAIN:?Provide the clinic domain}
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    networks: [web]
+secrets:
+  mysql_root:
+    file: ./private/mysql-root
+networks:
+  database:
+    internal: true
+  web:
+volumes:
+  database:
+  files:
+  certificates:
+  config:
