@@ -11,7 +11,7 @@ import axiosInstance from '../utils/axiosInstace'
 import RevealOnScroll from '../components/RevealOnScroll'
 
 const Home: React.FC = () => {
-  const [teamData, setTeamData] = useState<any[]>([])
+  const [teamData, setTeamData] = useState<NonNullable<React.ComponentProps<typeof OurTeam>["data"]>[number][]>([])
 
   useEffect(() => {
     axiosInstance

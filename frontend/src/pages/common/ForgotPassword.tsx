@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import React, { useState } from 'react'
 import Breadcrumb from '../../components/Breadcrumb'
 import footer_logo from "../../assets/images/0logo.png";
@@ -36,7 +37,8 @@ const ForgotPassword: React.FC = () => {
        } else {
          setError("Something went wrong. Please try again.");
        }
-     } catch (err: any) {
+     } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
        console.error(err);
        setError(err.response?.data?.message || err.response?.data?.msg || "Forget Password request failed.");
      } finally {

@@ -1,3 +1,4 @@
+import {useCallback} from "react";
 import { useEffect, useState } from "react";
 import axios from "../../utils/axiosInstace";
 import { FaPlus } from "react-icons/fa";
@@ -43,11 +44,9 @@ function Category() {
 
   const API_BASE = `${import.meta.env.VITE_API_BASE_URL}category/`;
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
 
-  const fetchCategories = async () => {
+
+  const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
       const res = await axios.get(`${API_BASE}getallcategories`);
@@ -58,7 +57,8 @@ function Category() {
     } finally {
       setLoading(false);
     }
-  };
+  },[API_BASE]);
+ useEffect(()=>{fetchCategories()},[fetchCategories]);
 
   const handleSearch = () => {
     setCurrentPage(1);

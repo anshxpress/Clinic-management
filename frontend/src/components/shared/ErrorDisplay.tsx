@@ -1,4 +1,4 @@
-export default function ErrorDisplay({error}: {error: any}){
+export default function ErrorDisplay({error}: {error: React.ReactNode}){
     return (
         <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
           {error}

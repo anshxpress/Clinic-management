@@ -32,7 +32,7 @@ router.post('/createcontact', async (req, res) => {
                         data: response,
                 });
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -44,7 +44,7 @@ router.get('/getcontacts', adminAuth, async (req, res) => {
                 const [rows] = await db.promise().query('SELECT * FROM contact where isactive in(1,2)');
                 res.status(200).json(rows);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -61,7 +61,7 @@ router.get('/getcontact/:id', adminAuth, async (req, res) => {
                         res.status(200).json(rows[0]);
                 }
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -85,7 +85,7 @@ router.put('/updatecontact/:id', adminAuth, async (req, res) => {
                         res.status(200).json({ message: 'Contact updated successfully' });
                 }
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -103,7 +103,7 @@ router.delete('/deletecontact/:id', adminAuth, async (req, res) => {
                         res.status(200).json({ message: 'Contact deleted successfully' });
                 }
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -118,7 +118,7 @@ router.put('/toggleisactive/:contactid', adminAuth, async (req, res) => {
         const query = `UPDATE contact SET isactive = ? WHERE contactid = ?`;
         db.query(query, [isactive, contactid], (err, result) => {
                 if (err) {
-                        console.error(err);
+                        console.error("Request failed", error.code || error.name);
                         return res.status(500).json({ error: "Database error" });
                 }
 

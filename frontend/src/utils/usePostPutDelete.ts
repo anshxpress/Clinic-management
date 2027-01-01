@@ -1,15 +1,16 @@
+import {isAxiosError} from "axios";
 import { useState, useCallback } from "react";
 import axiosInstance from "./axiosInstace";
 
-interface RequestResult<T = any> {
+interface RequestResult<T = unknown> {
   data: T | null;
   error: string | null;
   loading: boolean;
   success: boolean;
-  execute: (body?: any, customUrl?: string) => Promise<void>;
+  execute: (body?: unknown, customUrl?: string) => Promise<void>;
 }
 
-export function usePostPutDelete<T = any>(
+export function usePostPutDelete<T = unknown>(
   method: "post" | "put" |  "delete",
   url: string
 ): RequestResult<T> {
@@ -19,7 +20,7 @@ export function usePostPutDelete<T = any>(
   const [success, setSuccess] = useState<boolean>(false);
 
   const execute = useCallback(
-    async (body?: any, customUrl?: string) => {
+    async (body?: unknown, customUrl?: string) => {
       const controller = new AbortController();
       setLoading(true);
       setError(null);
@@ -35,7 +36,8 @@ export function usePostPutDelete<T = any>(
 
         setData(response.data);
         setSuccess(true);
-      } catch (err: any) {
+      } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
         if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {
           console.log("Request aborted:", url);
         } else {

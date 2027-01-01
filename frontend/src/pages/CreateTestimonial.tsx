@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
 import axiosInstance from "../utils/axiosInstace";
@@ -55,7 +56,7 @@ export default function CreateTestimonials({
 
   useEffect(()=>{
     setRating(initialValues?.rating || 0);
-  }, []);
+  }, [initialValues?.rating]);
 
   const isEdit = Boolean(initialValues);
   const formInitial = initialValues
@@ -77,7 +78,7 @@ export default function CreateTestimonials({
     values: typeof formInitial,
     { setSubmitting, setStatus }: FormikHelpers<typeof formInitial>
   ) => {
-    let data = new FormData();
+    const data = new FormData();
     console.log(values);
     data.append("author_name", values.author_name);
     data.append("author_designation", values.author_designation);
@@ -92,7 +93,7 @@ export default function CreateTestimonials({
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       // const baseURL = import.meta.env.VITE_API_BASE_URL;
       const headers: Record<string, string> = {
         "Content-Type": "multipart/form-data",
@@ -114,7 +115,8 @@ export default function CreateTestimonials({
         });
       }
       onBack();
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       console.error(err);
       setStatus(err.response?.data?.message || "Save failed");
     } finally {

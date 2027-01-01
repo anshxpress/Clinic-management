@@ -1,7 +1,7 @@
 import React from "react";
 
 interface AppointmentPrintViewProps {
-  details: any;
+  details: import("../../utils").AppointmentData;
 }
 
 const AppointmentPrintView = React.forwardRef<HTMLDivElement, AppointmentPrintViewProps>((props,ref) => {
@@ -23,7 +23,7 @@ const AppointmentPrintView = React.forwardRef<HTMLDivElement, AppointmentPrintVi
         <div className="grid grid-cols-2 text-sm">
           <p><strong>Patient Name:</strong> {details.patient_name} </p>
           <p><strong>Category:</strong> {details.category}</p>
-          <p><strong>DOB:</strong> {details.patient_dob}</p>
+          <p><strong>DOB:</strong> {String(details.patient_dob || "")}</p>
           <p><strong>Date:</strong> {new Date(details.appointment_date).toLocaleDateString()}</p>
           <p><strong>Gender:</strong> {details.patient_gender}</p>
         </div>

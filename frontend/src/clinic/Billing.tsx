@@ -212,7 +212,7 @@ export function Billing({
               )
                 run(async () => {
                   await api.post(url + "/issue", {
-                    expected: bill.subtotal,
+                    expected: bill.subtotal, rate:bill.clinic?.rate || 0,
                     discount: applied,
                   });
                   refresh();
@@ -235,7 +235,7 @@ export function Billing({
               </label>
               <button disabled={busy}>
                 Issue invoice ·{" "}
-                {currency(Number(bill.subtotal) - Number(applied))}
+                {currency(Number(bill.subtotal) - Number(applied) + Math.round((Number(bill.subtotal)-Number(applied))*Number(bill.clinic?.rate || 0))/100)}
               </button>
             </div>
           </form>

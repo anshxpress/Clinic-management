@@ -1,3 +1,4 @@
+import {useCallback} from "react";
 import React, { useEffect, useState } from "react";
 import axiosInstance from "../utils/axiosInstace";
 
@@ -29,7 +30,7 @@ const TestimonialDetailsModal: React.FC<BlogDetailsModalProps> = ({
 
   const baseURL = import.meta.env.VITE_API_BASE_URL;
 
-  const fetchDetails = async () => {
+  const fetchDetails = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -41,11 +42,11 @@ const TestimonialDetailsModal: React.FC<BlogDetailsModalProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  },[blogId]);
 
   useEffect(() => {
     fetchDetails();
-  }, [blogId]);
+  }, [fetchDetails]);
 
   if (loading) {
     return (

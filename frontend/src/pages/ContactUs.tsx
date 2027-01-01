@@ -27,7 +27,7 @@ const ContactUs: React.FC = () => {
 
   const handleSubmit = async (
     values: typeof initialValues,
-    { resetForm }: any
+    { resetForm }: {resetForm:()=>void}
   ) => {
     setSuccess("");
     setError("");

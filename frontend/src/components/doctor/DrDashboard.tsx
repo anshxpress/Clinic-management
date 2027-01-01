@@ -4,7 +4,7 @@ import axios from "../../utils/axiosInstace";
 import { toast } from "react-toastify";
 import type { DoctorDetails, DashboardStats } from "../../utils";
 import { useFetch } from "../../utils/useFetch";
-interface ApiDoctorResponse extends DoctorDetails {}
+type ApiDoctorResponse = DoctorDetails;
 
 const DashboardSkeleton = () => {
   return (
@@ -74,8 +74,7 @@ const DrDashboard: React.FC = () => {
     const loadData = async () => {
       try {
         await fetchDoctor();
-      } catch (error) {
-        // console.error("Dashboard loading error:", error);
+      } catch {
         toast.error("Dashboard loading error");
       } finally {
         setPageLoading(false);

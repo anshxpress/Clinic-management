@@ -1,3 +1,4 @@
+import {useCallback} from "react";
 import { useEffect, useState } from "react";
 import axiosInstance from "../../utils/axiosInstace";
 import ConfirmationModal from "../ConfirmationModal";
@@ -6,7 +7,7 @@ import BlogDetailsModal from "../BlogDetailsModal";
 
 interface BlogListProps {
   onAddClick: () => void;
-  onEditClick: (item: any) => void;
+  onEditClick: (item: BlogData) => void;
 }
 
 interface BlogData {
@@ -42,7 +43,7 @@ export default function BlogList({
 
   const blogsPerpage = 10;
 
-  const fetchList = async (page = 1) => {
+  const fetchList = useCallback(async (page = 1) => {
     setLoading(true);
     setError("");
 
@@ -62,7 +63,7 @@ export default function BlogList({
     } finally {
       setLoading(false);
     }
-  };
+  },[searchTerm]);
 
   const handleDelete = async (id: number) => {
     if (!window.confirm("Are you sure you want to delete this blog?")) return;
@@ -79,7 +80,7 @@ export default function BlogList({
 
   useEffect(() => {
     fetchList(currentPage);
-  }, [currentPage, searchTerm]);
+  }, [fetchList,currentPage]);
 
 
 

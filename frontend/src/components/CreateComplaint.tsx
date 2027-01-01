@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import * as Yup from "yup";
 import axiosInstance from "../utils/axiosInstace";
 import { ErrorMessage, Field, Form, Formik, type FormikHelpers } from "formik";
@@ -55,7 +56,7 @@ const CreateComplaint = ({ onBack, initialValues }: CreateComplaintProps) => {
   ) => {
     console.log(values)
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
@@ -71,7 +72,8 @@ const CreateComplaint = ({ onBack, initialValues }: CreateComplaintProps) => {
         });
       }
       onBack();
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       console.error(err);
       setStatus(err.response?.data?.message || "Save failed");
     } finally {

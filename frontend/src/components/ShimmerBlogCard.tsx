@@ -4,7 +4,7 @@ export default function ShimmerBlogCard() {
   const [item, setItem] = useState<number>(0);
 
   useEffect(()=>{
-    let num = getRandmoNum();
+    const num = getRandmoNum();
     setItem(num);  
   }, []);
 

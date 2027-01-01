@@ -28,7 +28,7 @@ const ComplaintPage:React.FC = () => {
     subject: "",
   };
 
-  const handleSubmit = async (values: typeof initialValues, { resetForm }: any) => {
+  const handleSubmit = async (values: typeof initialValues, { resetForm }: {resetForm:()=>void}) => {
     setSuccess("");
     setError("");
 

@@ -13,16 +13,9 @@ const {
 } = require("../lib/clinic");
 const roles = ["doctor", "reception", "accounts", "lab", "pharmacy"];
 const digest = (s) => createHash("sha256").update(s).digest("hex");
-const attempts = new Map();
-function limit(req, res, next) {
-  const time = Date.now();
-  for (const [ip, row] of attempts) if (row.until < time) attempts.delete(ip);
-  const entry = attempts.get(req.ip) || { count: 0, until: time + 600000 };
-  attempts.set(req.ip, entry);
-  if (++entry.count > 30)
-    return res.status(429).json({ message: "Please retry later" });
-  next();
-}
+const limit=require("express-rate-limit").rateLimit({windowMs:600000,limit:20,skipSuccessfulRequests:true,legacyHeaders:false,message:{message:"Please retry later"}});
+const mfa=require("../lib/mfa");
+router.use("/mfa",admin.staff,limit,mfa.router);
 function passwordHash(value) {
   check(
     typeof value === "string" &&
@@ -74,10 +67,12 @@ router.post(
         "UPDATE users SET password=? WHERE userid=? AND password=?",
         [await bcrypt.hash(password, 12), user.userid, user.password],
       );
+    if(!(await mfa.authorize(user.userid,req.body.otp))) return res.status(403).json({otpRequired:true,message:"Enter the current authenticator code"});
+    await audit(pool,{admin:{userid:user.userid}},"Signed in",user.userid);
     const token = jwt.sign(
       { userid: user.userid, usertype: user.role, version: user.version },
       process.env.JWT_SECRET,
-      { expiresIn: "12h" },
+      { expiresIn: "8h" },
     );
     res.status(202).json({
       token,
@@ -107,6 +102,7 @@ router.put(
         "Current password incorrect",
       );
       await change(c, key, hash);
+ await audit(c,req,"Password changed",key);
     });
     res.json({ success: true });
   }),
@@ -150,6 +146,7 @@ router.post(
       );
       check(user, "Invalid or expired code");
       await change(c, user.userid, await passwordHash(req.body.password));
+ await audit(c,req,"Password reset",user.userid);
     });
     res.json({ success: true });
   }),

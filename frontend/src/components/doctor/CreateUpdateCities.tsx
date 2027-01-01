@@ -35,7 +35,7 @@ const CreateUpdateCities: React.FC<CreateUpdateCitiesProps> = ({
     city_id: city?.city_id || "",
   };
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: typeof initialValues) => {
     try {
       if (mode === "create") {
         await axiosInstance.post("city/createcity", values);

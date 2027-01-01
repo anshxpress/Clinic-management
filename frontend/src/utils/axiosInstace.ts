@@ -15,7 +15,7 @@ axiosInstance.interceptors.request.use(
     if (baseURL?.startsWith("/") && config.url?.startsWith(baseURL)) {
       config.baseURL = "";
     }
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
@@ -40,8 +40,8 @@ axiosInstance.interceptors.response.use(
       !error.config?.url?.endsWith("/login")
     ) {
       console.warn("Unauthorized: clearing token...");
-      localStorage.removeItem("token");
-      localStorage.removeItem("userType");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("userType");
       window.location.href = "/login";
     }
 

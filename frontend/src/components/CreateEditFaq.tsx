@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../utils/axiosInstace';
 
-const CreateEditfaq:React.FC<{ mode: string; faq: any; onBack: () => void }> = ({ mode, faq, onBack }) => {
+const CreateEditfaq:React.FC<{ mode: string; faq: {question:string;answer:string;type:string;faq_id:number}|null; onBack: () => void }> = ({ mode, faq, onBack }) => {
   const [form, setForm] = useState({
     question: '',
     answer: '',
@@ -18,18 +18,18 @@ const CreateEditfaq:React.FC<{ mode: string; faq: any; onBack: () => void }> = (
     }
   }, [mode, faq]);
 
-  const handleChange = (e:any) => {
+  const handleChange = (e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e:any) => {
+  const handleSubmit = async (e:React.FormEvent) => {
     e.preventDefault();
     const formData = { ...form };
     if (mode === 'create') {
       await axiosInstance.post(`faq/add`,
         formData
       );
-    } else {
+    } else if(faq) {
       await axiosInstance.put(`faq/update/${faq.faq_id}`,
         formData
       );

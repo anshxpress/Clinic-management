@@ -1,3 +1,4 @@
+const {profile,tax}=require("../lib/profile");
 const router = require("express").Router();
 const admin = require("../middleware/adminAuth");
 const {
@@ -133,7 +134,7 @@ async function bill(c, a) {
     ? typeof invoice.snapshot === "string"
       ? JSON.parse(invoice.snapshot)
       : invoice.snapshot
-    : { identity, lines, discount: a.discount || 0 };
+    : { identity, lines, discount: a.discount || 0, clinic: await profile(c) };
   const subtotal = snap.lines.reduce(
     (sum, line) => sum + money(line.price) * line.quantity,
     0,
@@ -142,9 +143,10 @@ async function bill(c, a) {
     (sum, p) => sum + Math.round(Number(p.amount) * 100),
     0,
   );
+  if(!invoice)snap.tax=tax(subtotal-money(snap.discount),snap.clinic);
   const total = invoice
     ? money(invoice.total)
-    : subtotal - money(snap.discount);
+    : subtotal - money(snap.discount) + Math.round(Number(snap.tax)*100);
   return {
     ...snap,
     subtotal: rupees(subtotal),
@@ -322,7 +324,7 @@ router.post(
       await transaction(async (c) => {
         const a = await visit(c, key);
         await draft(c, key, a);
-        const { identity, lines, subtotal, paid } = await bill(c, a);
+        const { identity, lines, subtotal, paid, clinic } = await bill(c, a);
         const [[expired]] = await c.query(
           "SELECT b.id FROM clinic_charges ch JOIN clinic_batches b ON b.id=ch.batch_id WHERE ch.appointment_id=? AND b.expiry<CURDATE()",
           [key],
@@ -339,9 +341,13 @@ router.post(
           "Only an administrator can change discounts",
           403,
         );
-        const total = money(subtotal) - discount;
+        const net=money(subtotal)-discount;
+check(net>=0,"Discount exceeds charges");
+check(money(req.body.rate||0)===money(clinic.rate),"Tax rate changed. Refresh and review.",409);
+const amount=tax(net,clinic);
+const total=net+money(amount);
         check(total >= money(paid), "Discount exceeds remaining charges");
-        const snapshot = JSON.stringify({
+        const snapshot = JSON.stringify({clinic,tax:amount,
           identity,
           lines,
           discount: rupees(discount),

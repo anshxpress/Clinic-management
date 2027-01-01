@@ -9,7 +9,7 @@ const BREAKPOINT_LG = 992;
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const userType = localStorage.getItem('userType') || '';
+  const userType = sessionStorage.getItem('userType') || '';
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();

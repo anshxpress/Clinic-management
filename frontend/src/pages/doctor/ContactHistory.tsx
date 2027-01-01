@@ -36,7 +36,7 @@ const ContactHistory: React.FC<ContactHistoryProps> = ({
       setLoading(true);
       const res = await axiosInstance.get("contact/getcontacts");
       setContacts(res.data);
-    } catch (err) {
+    } catch {
       toast.error("Failed to fetch contacts");
     } finally {
       setLoading(false);

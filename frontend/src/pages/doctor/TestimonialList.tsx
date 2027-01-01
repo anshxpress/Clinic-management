@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 
 interface TestimonialListProps {
   onAddClick: () => void;
-  onEditClick: (item: any) => void;
+  onEditClick: (item: TestimonialData) => void;
 }
 
 interface TestimonialData {

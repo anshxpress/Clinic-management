@@ -1,3 +1,4 @@
+import {useCallback} from "react";
 import { can, message, today, useResource } from "../../clinic/hooks";
 import { useState, useEffect, useRef } from "react";
 import { FaPlus } from "react-icons/fa";
@@ -22,7 +23,7 @@ const AppointmentHistory: React.FC<AppointmentHistoryProps> = ({
   onCreate,
   onEdit,
 }) => {
-  const [error, setError] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [appointment, Setappointment] = useState<Appointment[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -42,7 +43,7 @@ const AppointmentHistory: React.FC<AppointmentHistoryProps> = ({
   const limit = 50;
   const navigate = useNavigate();
 
-  const fetchingAppointment = async () => {
+  const fetchingAppointment = useCallback(async () => {
     let url = `${
       import.meta.env.VITE_API_BASE_URL
     }appointment?page=${page}&limit=${limit}`;
@@ -70,7 +71,7 @@ const AppointmentHistory: React.FC<AppointmentHistoryProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  },[page,doctor,statusFilter,selectedDate,debouncedSearch]);
 
   // Debounce search input — waits 500ms after user stops typing
   useEffect(() => {
@@ -90,7 +91,7 @@ const AppointmentHistory: React.FC<AppointmentHistoryProps> = ({
 
   useEffect(() => {
     fetchingAppointment();
-  }, [page, doctor, statusFilter, selectedDate, debouncedSearch]);
+  }, [fetchingAppointment]);
   const handleDelete = (id?: string) => {
     if (!id) return;
     setToDeleteId(id);

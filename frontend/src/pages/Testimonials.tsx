@@ -23,7 +23,7 @@ export default function Testimonials() {
     setViewMode("add");
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: TestimonialData) => {
     setEditItem(item);
     setViewMode("edit");
   };

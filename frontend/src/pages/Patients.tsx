@@ -8,7 +8,7 @@ interface PatientData {
   email: string;
   mobile: string;
   gender: string;
-  dob: null;
+  dob: string|null;
   address: string;
   city: string;
   isActive: number;
@@ -25,7 +25,7 @@ export default function Patients() {
     setViewMode("add");
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: PatientData) => {
     setEditItem(item);
     setViewMode("edit");
   };

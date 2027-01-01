@@ -4,14 +4,14 @@ import Cities from "../../components/doctor/Cities";
 
 const CityList: React.FC = () => {
   const [view, setView] = useState<"history" | "create" | "edit">("history");
-  const [currentCity, setCurrentCity] = useState<any>(null);
+  const [currentCity, setCurrentCity] = useState<React.ComponentProps<typeof CreateUpdateCities>["city"] | null>(null);
 
   const handleCreate = () => {
     setView("create");
     setCurrentCity(null);
   };
 
-  const handleEdit = (city: any) => {
+  const handleEdit = (city: React.ComponentProps<typeof CreateUpdateCities>["city"]) => {
     setView("edit");
     setCurrentCity(city);
   };
@@ -30,7 +30,7 @@ const CityList: React.FC = () => {
       {(view === "create" || view === "edit") && (
         <CreateUpdateCities
           mode={view}
-          city={currentCity}
+          city={currentCity ?? undefined}
           onBack={handleBack}
         />
       )}

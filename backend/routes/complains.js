@@ -32,7 +32,7 @@ router.post('/create-complaint', async (req, res) => {
                         data: response,
                 });
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -50,7 +50,7 @@ router.put('/update-complaint/:id', adminAuth, async (req,res)=>{
                 });
                 
         } catch (err) {
-            res.status(400).json(err);    
+            res.status(400).json({message:"Unable to process request"});    
         }
 })
 
@@ -60,7 +60,7 @@ router.get('/getcomplaints', adminAuth, async (req, res) => {
                 const [rows] = await db.promise().query('SELECT * FROM complains where isactive in(1,2)');
                 res.status(200).json(rows);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -71,7 +71,7 @@ router.get("/desc", adminAuth, async (req, res)=>{
                 res.status(200).json(response[0]);
         }
         catch(err){
-        res.status(400).json(err);
+        res.status(400).json({message:"Unable to process request"});
         }
 })
 
@@ -88,7 +88,7 @@ router.put('/delete/:id', adminAuth, async (req, res)=>{
       res.status(200).json({ message: 'Complaint deleted successfully' });
     }
   } catch (err) {
-    res.status(400).json(err);
+    res.status(400).json({message:"Unable to process request"});
   }
         
 })
@@ -117,7 +117,7 @@ router.put('/status/:id', adminAuth, async (req,res)=>{
       res.status(200).json({ message: 'Complaint status updated successfully' });
     }
   } catch (err) {
-    res.status(400).json(err);
+    res.status(400).json({message:"Unable to process request"});
   }
 })
 

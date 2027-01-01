@@ -20,7 +20,7 @@ router.get("/all", async (req, res) => {
                 const [faqs] = await db.promise().query(query, values);
                 res.status(200).json(faqs);
         } catch (error) {
-                console.error("Failed to retrieve FAQs:", error);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: "Failed to retrieve FAQs" });
         }
 });

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useFetch } from "../utils/useFetch";
-import { usePostPutDelete } from "../utils/usePostPutDelete";
+import api from "../utils/axiosInstace";
 
 interface Feedback {
   fId: number;
@@ -26,38 +26,10 @@ const Rating: React.FC = () => {
         }
     }, [data]);
 
-    // POST feedback
-    const { execute: createFeedback, loading: posting } =
-        usePostPutDelete("post", "/feedback/createFeedback");
-
-    const handleSubmit = async () => {
-        if (!selectedStars || !message.trim()) return;
-
-        const tempFeedback: Feedback = {
-            fId: Date.now(),
-            rating: selectedStars,
-            message,
-        };
-
-        setFeedbacks((prev) => [tempFeedback, ...prev]);
-        setSelectedStars(0);
-        setMessage("");
-
-        try {
-            await createFeedback({
-                rating: selectedStars,
-                message,
-            });
-        } catch (err) {
-            console.error(err);
-
-            setFeedbacks((prev) => prev.filter((f) => f.fId !== tempFeedback.fId));
-
-            alert("Failed to submit review");
-        }
-    };
-
-    const total = feedbacks.length;
+    const [posting, setPosting] = useState(false);
+ const [notice,notify]=useState("");
+ const handleSubmit=async()=>{if(posting||!message.trim()||!selectedStars)return;setPosting(true);try{await api.post("/feedback/createFeedback",{message,rating:selectedStars});setMessage("");setSelectedStars(0);notify("Thank you. Your review is pending approval.")}catch{notify("Unable to submit your review.")}finally{setPosting(false)}};
+ const total = feedbacks.length;
 
     const average =
         total === 0
@@ -162,7 +134,7 @@ const Rating: React.FC = () => {
                             ))}
                         </div>
 
-                        <textarea
+                        <p role="status">{notice}</p><textarea maxLength={2000}
                             className="form-control mb-3"
                             rows={4}
                             placeholder="Write a review..."

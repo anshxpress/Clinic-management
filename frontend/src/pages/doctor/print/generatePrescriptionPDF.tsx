@@ -37,7 +37,7 @@ interface PrescriptionPDFOptions {
 }
 
 export const generatePrescriptionPDF = async (
-  data: any,
+  data: import("../../../utils").AppointmentData & {vitals?:string;allergies?:string;advice?:string},
   options?: PrescriptionPDFOptions,
 ) => {
   const doc = new jsPDF("p", "mm", "a4");
@@ -178,7 +178,7 @@ export const generatePrescriptionPDF = async (
       margin: { left: 14, right: 14 },
     });
 
-    y = (doc as any).lastAutoTable.finalY + 8;
+    y = (doc as jsPDF & {lastAutoTable:{finalY:number}}).lastAutoTable.finalY + 8;
   }
 
   // ─── LOCAL EXAMINATION (Tests) ───
@@ -213,7 +213,7 @@ export const generatePrescriptionPDF = async (
         columnStyles: { 1: { halign: "left" }, 2: { halign: "left" } },
         margin: { left: 14, right: 14 },
       });
-      y = (doc as any).lastAutoTable.finalY + 8;
+      y = (doc as jsPDF & {lastAutoTable:{finalY:number}}).lastAutoTable.finalY + 8;
     } else {
       const examLines: string[] = data.tests
         .split("\n")
@@ -248,11 +248,11 @@ export const generatePrescriptionPDF = async (
 
     autoTable(doc, {
       startY: y + 2,
-      body: [[data.diagnosis]],
+      body: [[data.diagnosis || ""]],
       theme: "grid",
       styles: { fontSize: 10 },
     });
-    y = (doc as any).lastAutoTable.finalY + 8;
+    y = (doc as jsPDF & {lastAutoTable:{finalY:number}}).lastAutoTable.finalY + 8;
   }
 
   // ─── PLAN OF MANAGEMENT (Medications) ───
@@ -302,7 +302,7 @@ export const generatePrescriptionPDF = async (
         columnStyles: { 1: { halign: "left" }, 5: { halign: "left" } },
         margin: { left: 14, right: 14 },
       });
-      y = (doc as any).lastAutoTable.finalY + 14;
+      y = (doc as jsPDF & {lastAutoTable:{finalY:number}}).lastAutoTable.finalY + 14;
     } else {
       const planLines: string[] = data.prescription
         .split("\n")
@@ -330,12 +330,12 @@ export const generatePrescriptionPDF = async (
   ].filter((row) => row[1]);
   autoTable(doc, {
     startY: y + 3,
-    body: extras,
+    body: extras.map(([label,value])=>[label||"",value||""]),
     theme: "plain",
     styles: { fontSize: 9 },
     columnStyles: { 0: { fontStyle: "bold", cellWidth: 35 } },
   });
-  y = (doc as any).lastAutoTable.finalY + 12;
+  y = (doc as jsPDF & {lastAutoTable:{finalY:number}}).lastAutoTable.finalY + 12;
   // Handle pagination for signature if needed
   if (y > 260) {
     doc.addPage();

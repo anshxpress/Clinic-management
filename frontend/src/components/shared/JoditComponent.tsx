@@ -12,7 +12,7 @@ const JoditEditorComponent:React.FC<JoditTypeSafety> = ({ field, form }) => {
     readonly: false,
     height: 100,
   };
-  const handleChange = (newContent:any) => {
+  const handleChange = (newContent:string) => {
     if (newContent !== field.value) {
       form.setFieldValue(field.name, newContent);
     }

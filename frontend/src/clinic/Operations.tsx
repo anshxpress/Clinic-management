@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import Management, {StockLedger} from "./Management";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../utils/axiosInstace";
 import { Loading, Page, type Item } from "./components";
@@ -6,6 +7,7 @@ import { can, currency, today, useAction, useResource } from "./hooks";
 import type { Doctor } from "./BookingSlots";
 
 const titles: Record<string, string> = {
+  management:"Clinic settings & reviews",
   doctors: "Doctor directory",
   catalog: "Prices & services",
   batches: "Pharmacy stock",
@@ -273,7 +275,8 @@ function Catalog() {
 function Records({ section: s }: { section: string }) {
   const url = s === "staff" ? "users/staff" : "clinic/" + s;
   const { data, error, reload } = useResource<Row[]>(url);
-  const catalog = useResource<Item[]>(s === "batches" ? "billing/catalog" : "");
+  useEffect(()=>{if(s!=="batches")return;window.addEventListener("stock-change",reload);return()=>window.removeEventListener("stock-change",reload)},[s,reload]);
+ const catalog = useResource<Item[]>(s === "batches" ? "billing/catalog" : "");
   const doctors = useResource<Doctor[]>(
     s === "schedule" ? "appointment/doctor/all" : "",
   );
@@ -291,6 +294,7 @@ function Records({ section: s }: { section: string }) {
     const body = Object.fromEntries(new FormData(form));
     run(async () => {
       await api.post(url, body);
+ if(s==="batches")window.dispatchEvent(new Event("stock-change"));
       form.reset();
       selectLab(null);
       editDoctor(null);
@@ -425,6 +429,7 @@ function Records({ section: s }: { section: string }) {
         <label>
           Supplier
           <input name="supplier" />
+</label><label>Supplier invoice<input name="reference" maxLength={100}/></label><label>Unit cost (₹)<input name="unit_cost" type="number" step="0.01" min="0" placeholder="Catalog cost"/>
         </label>
         <label>
           Expiry date
@@ -656,13 +661,14 @@ export default function Operations() {
   const s = useParams().section || "";
   return (
     <Page title={titles[s] || "Clinic"}>
-      {s === "catalog" ? (
+      {s==="management"? <Management/> : s === "catalog" ? (
         <Catalog />
       ) : Object.hasOwn(fields, s) ? (
         <Records key={s} section={s} />
       ) : (
         <p>Page unavailable</p>
       )}
+    {s==="batches"&&<StockLedger/>}
     </Page>
   );
 }

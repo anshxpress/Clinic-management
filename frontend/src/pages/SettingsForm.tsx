@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 
 interface SettingsFormProps {
   mode: "create" | "edit";
-  setting?: any;
+  setting?: Setting|null;
   onBack?: () => void;
 }
 
@@ -33,7 +33,7 @@ const SettingsForm: React.FC<SettingsFormProps> = ({ mode, setting, onBack }) =>
     }
   }, [mode, setting]);
 
-  const handleChange = (e: any) => {
+  const handleChange = (e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -42,7 +42,7 @@ const SettingsForm: React.FC<SettingsFormProps> = ({ mode, setting, onBack }) =>
     setForm({ ...form, isactive: form.isactive === 1 ? 2 : 1 });
   };
 
-  const handleSubmit = async (e: any) => {
+  const handleSubmit = async (e:React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
@@ -176,3 +176,5 @@ const SettingsForm: React.FC<SettingsFormProps> = ({ mode, setting, onBack }) =>
 
 export default SettingsForm;
 
+
+export type Setting={setting_name:string;setting_value:string;isactive:number;setting_id:number};

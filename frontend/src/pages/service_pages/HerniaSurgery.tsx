@@ -28,7 +28,7 @@ const HerniaSurgery: React.FC = () => {
           new Date(a.created_on).getTime()
       );
       setRecentPosts(sortedBlogs.slice(0, 3));
-    } catch (err) {
+    } catch {
       // no console.log allowed
     }
   }

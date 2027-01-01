@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import { home } from "../../clinic/access";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,7 +13,9 @@ const Login: React.FC = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [emailReset, setEmailReset] = useState(false);
+  const [otp, setOtp] = useState("");
+ const [challenge, setChallenge] = useState(false);
+ const [emailReset, setEmailReset] = useState(false);
   useEffect(() => {
     axiosInstance
       .get("/users/login-options")
@@ -28,16 +31,16 @@ const Login: React.FC = () => {
     try {
       const response = await axiosInstance.post(`/users/login`, {
         usernameOrEmail,
-        password,
+        password, otp,
       });
 
-      localStorage.setItem("userName", response.data.name);
+      sessionStorage.setItem("userName", response.data.name);
 
       // Token Storage
-      localStorage.setItem("token", response.data.token);
+      sessionStorage.setItem("token", response.data.token);
 
-      localStorage.setItem("userType", response.data.userType);
-      localStorage.setItem("userid", response.data.userId);
+      sessionStorage.setItem("userType", response.data.userType);
+      sessionStorage.setItem("userid", response.data.userId);
 
       dispatch(
         login({
@@ -50,7 +53,9 @@ const Login: React.FC = () => {
       );
 
       navigate(home(response.data.userType));
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
+      if(err.response?.data?.otpRequired) setChallenge(true);
       setError(err.response?.data?.message || "Login failed");
     }
   };
@@ -120,7 +125,8 @@ const Login: React.FC = () => {
                     </button>
                   </div>
 
-                  {emailReset && (
+                  {challenge && <label>Authenticator code<input className="form-control mb-3" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" value={otp} onChange={e=>setOtp(e.target.value)} /></label>}
+{emailReset && (
                     <Link
                       to="/forgot-password"
                       className="d-block mb-3 text-decoration-none"

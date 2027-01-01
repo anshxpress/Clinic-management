@@ -5,9 +5,7 @@ import { Page, Loading } from "../../clinic/components";
 
 export default function AdminPatientDetails() {
   const { id } = useParams();
-  const { data, error, refetch } = useFetch("patients/show-patient/" + id, [
-    id,
-  ]);
+  const { data, error, refetch } = useFetch<Record<string,string>[]>("patients/show-patient/"+id);
   const patient = data?.[0];
   return (
     <Page title="Patient details">

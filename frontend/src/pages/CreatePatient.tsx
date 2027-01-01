@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import { ErrorMessage, Field, Form, Formik, type FormikHelpers } from "formik";
 import * as Yup from "yup";
 import axiosInstance from "../utils/axiosInstace";
@@ -64,7 +65,7 @@ export default function CreatePatients({ onBack, initialValues }: CreatePatients
     { setSubmitting, setStatus }: FormikHelpers<typeof formInitial>
   ) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
@@ -80,7 +81,8 @@ export default function CreatePatients({ onBack, initialValues }: CreatePatients
         });
       }
       onBack();
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       console.error(err);
       setStatus(err.response?.data?.message || "Save failed");
     } finally {

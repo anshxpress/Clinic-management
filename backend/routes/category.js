@@ -53,7 +53,7 @@ router.get('/getallcategories', async (req, res) => {
     `);
                 res.status(200).json(rows);
         } catch (err) {
-                console.error('Error fetching categories:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to fetch categories' });
         }
 });
@@ -69,7 +69,7 @@ router.get('/getactivecategories', async (req, res) => {
     `);
                 res.status(200).json(rows);
         } catch (err) {
-                console.error('Error fetching active categories:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to fetch active categories' });
         }
 });
@@ -86,7 +86,7 @@ router.get('/getcategorytop', async (req, res) => {
     `);
                 res.status(200).json(rows);
         } catch (err) {
-                console.error('Error fetching top categories:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to fetch top categories' });
         }
 });
@@ -109,7 +109,7 @@ router.get('/getcategorybyid/:categoryid', validateCategoryId, async (req, res) 
 
                 res.status(200).json(rows[0]);
         } catch (err) {
-                console.error('Error fetching category by ID:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to fetch category' });
         }
 });
@@ -151,7 +151,7 @@ router.post('/createcategory', validateCategoryInput, async (req, res) => {
                 });
 
         } catch (err) {
-                console.error('Error creating category:', err);
+                console.error("Request failed", error.code || error.name);
                 if (err.code === 'ER_DUP_ENTRY') {
                         res.status(409).json({ error: 'Category name already exists' });
                 } else {
@@ -216,7 +216,7 @@ router.put('/updatecategory', validateCategoryInput, async (req, res) => {
                 });
 
         } catch (err) {
-                console.error('Error updating category:', err);
+                console.error("Request failed", error.code || error.name);
                 if (err.code === 'ER_DUP_ENTRY') {
                         res.status(409).json({ error: 'Category name already exists' });
                 } else {
@@ -250,7 +250,7 @@ router.delete('/deletecategory/:id', validateCategoryId, async (req, res) => {
                 });
 
         } catch (err) {
-                console.error('Error deleting category:', err);
+                console.error("Request failed", error.code || error.name);
 
                 // Handle foreign key constraint errors
                 if (err.code === 'ER_ROW_IS_REFERENCED_2') {
@@ -294,7 +294,7 @@ router.put('/togglestatus/:id', validateCategoryId, async (req, res) => {
                 });
 
         } catch (err) {
-                console.error('Error toggling category status:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to update category status' });
         }
 });
@@ -326,7 +326,7 @@ router.get('/search', async (req, res) => {
                 res.status(200).json(rows);
 
         } catch (err) {
-                console.error('Error searching categories:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to search categories' });
         }
 });

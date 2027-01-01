@@ -1,21 +1,23 @@
+import {useCallback} from "react";
+import type {Setting} from "./SettingsForm";
 import React, { useEffect, useState } from "react";
 import axios from "../utils/axiosInstace";
 import { toast } from "react-toastify";
 import { FaPlus } from "react-icons/fa";
 
-const SettingsHistory: React.FC<any> = ({ onCreate, onEdit }) => {
+const SettingsHistory: React.FC<{onCreate:()=>void;onEdit:(s:Setting)=>void}> = ({ onCreate, onEdit }) => {
   const api = import.meta.env.VITE_API_BASE_URL;
-  const [settings, setSettings] = useState<any[]>([]);
+  const [settings, setSettings] = useState<Setting[]>([]);
   const [confirmId, setConfirmId] = useState<number | null>(null);
 
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     try {
       const res = await axios.get(`${api}settings/allsettings`);
       setSettings(res.data);
-    } catch (err) {
+    } catch {
       toast.error("Failed to load settings");
     }
-  };
+  },[api]);
 
   const handleDelete = async () => {
     if (!confirmId) return;
@@ -33,7 +35,7 @@ const SettingsHistory: React.FC<any> = ({ onCreate, onEdit }) => {
 
   useEffect(() => {
     fetchSettings();
-  }, []);
+  }, [fetchSettings]);
 
   return (
     <div className="admin-panel">
@@ -63,7 +65,7 @@ const SettingsHistory: React.FC<any> = ({ onCreate, onEdit }) => {
               </tr>
 
               {settings.length > 0 ? (
-                settings.map((data: any) => (
+                settings.map((data) => (
                   <tr key={data.setting_id}>
                     <td className="text-center">{data.setting_id}</td>
 
@@ -112,7 +114,7 @@ const SettingsHistory: React.FC<any> = ({ onCreate, onEdit }) => {
         {/* MOBILE CARD VIEW */}
         <div className="md:hidden space-y-4">
           {settings.length > 0 ? (
-            settings.map((data: any) => (
+            settings.map((data) => (
               <div
                 key={data.setting_id}
                 className="border rounded-lg p-4 shadow-sm"

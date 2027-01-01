@@ -22,7 +22,7 @@ const AdminComplaints = () => {
     setViewMode("add");
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: ComplaintData) => {
     setEditItem(item);
     setViewMode("edit");
   };

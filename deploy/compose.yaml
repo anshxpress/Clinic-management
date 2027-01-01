@@ -1,5 +1,11 @@
 name: clinic-online
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-clinic: &clinic
   image: clinic-online-app:local
   build:
@@ -7,13 +13,14 @@ x-clinic: &clinic
     dockerfile: Dockerfile
   environment:
     CLINIC_DOMAIN: ${CLINIC_DOMAIN:?Provide the clinic domain}
-    CLINIC_OWNER: anshulgupta@admin
+    CLINIC_OWNER: ${CLINIC_OWNER:-anshulgupta@admin}
   volumes:
     - files:/app/uploads
   depends_on:
     mysql:
       condition: service_healthy
   networks: [database]
+  logging: *logging
 
 services:
   mysql:
@@ -27,6 +34,7 @@ services:
     volumes:
       - database:/var/lib/mysql
     networks: [database]
+    logging: *logging
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
       interval: 5s
@@ -40,6 +48,13 @@ services:
   app:
     <<: *clinic
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CLINIC_DOMAIN: ${CLINIC_DOMAIN:?Provide the clinic domain}
+      CLINIC_OWNER: ${CLINIC_OWNER:-anshulgupta@admin}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
     networks: [database,web]
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -62,6 +77,7 @@ services:
       - certificates:/data
       - config:/config
     networks: [web]
+    logging: *logging
 secrets:
   mysql_root:
     file: ./private/mysql-root

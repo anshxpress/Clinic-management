@@ -41,6 +41,7 @@ const groups: Record<string, [string, string, LucideIcon][]> = {
   Administration: [
     ["Doctor directory", "/clinic/doctors", Users],
     ["Staff", "/clinic/staff", ShieldCheck],
+    ["Clinic & reviews", "/clinic/management", Settings],
     ["Activity log", "/clinic/audit", History],
     ["Settings", "/settings", Settings],
     ["Account settings", "/admin-account-settings", Settings],
@@ -74,10 +75,10 @@ export default function DashBoardNavigation() {
   return (
     <nav aria-label="Clinic navigation">
       <div className="clinic-user">
-        <span>{localStorage.getItem("userName")?.slice(0, 1)}</span>
+        <span>{sessionStorage.getItem("userName")?.slice(0, 1)}</span>
         <div>
-          {localStorage.getItem("userName")}
-          <small>{localStorage.getItem("userType")}</small>
+          {sessionStorage.getItem("userName")}
+          <small>{sessionStorage.getItem("userType")}</small>
         </div>
       </div>
       {sections.map((g) => (

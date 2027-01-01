@@ -88,7 +88,7 @@ const OurTeam: React.FC<OurTeamProps> = ({ data }) => {
         </div>
       </div>
     </div>
-  ))}
+  ))}
 </div>
 </div>
           {visibleCount < team.length && (

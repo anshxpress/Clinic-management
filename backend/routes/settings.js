@@ -8,7 +8,7 @@ router.get('/allsettings', async (req, res) => {
                 const response = await db.promise().query(`SELECT setting_id, setting_name, setting_value, isactive FROM settings WHERE isactive != 0`);
                 res.status(200).json(response[0]);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -24,7 +24,7 @@ router.get("/searchsetting/:settingId", async (req, res) => {
                         );
                 res.status(200).json(rows);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -40,7 +40,7 @@ router.post("/addsetting", async (req, res) => {
 
                 res.status(201).json({ message: "Setting added successfully", result });
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -58,7 +58,7 @@ router.put("/updatesetting", async (req, res) => {
 
                 res.status(200).json({ message: "Setting updated successfully", result });
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -68,13 +68,13 @@ router.delete('/removesetting/:settingId', async (req, res) => {
                 const settingId = req.params.settingId;
 
                 if (settingId) {
-                        const response = await db.promise().query(`UPDATE settings SET isactive = 0 WHERE setting_id = '${settingId}'`);
+                        const response = await db.promise().query(`UPDATE settings SET isactive = 0 WHERE setting_id = ?`, [settingId]);
                         res.status(200).json(response[0]);
                 } else {
                         res.status(400).json({ message: "Request Setting ID not found." });
                 }
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -83,10 +83,10 @@ router.put('/activatesetting/:settingId', async (req, res) => {
         try {
                 const settingId = req.params.settingId;
 
-                const response = await db.promise().query(`UPDATE settings SET isactive = 1 WHERE setting_id = '${settingId}'`);
+                const response = await db.promise().query(`UPDATE settings SET isactive = 1 WHERE setting_id = ?`, [settingId]);
                 res.status(200).json(response[0]);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -95,10 +95,10 @@ router.put('/deactivatesetting/:settingId', async (req, res) => {
         try {
                 const settingId = req.params.settingId;
 
-                const response = await db.promise().query(`UPDATE settings SET isactive = 2 WHERE setting_id = '${settingId}'`);
+                const response = await db.promise().query(`UPDATE settings SET isactive = 2 WHERE setting_id = ?`, [settingId]);
                 res.status(200).json(response[0]);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 

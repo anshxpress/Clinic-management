@@ -4,14 +4,14 @@ import CreateBlogs from "./doctor/CreateBlog";
 
 export default function BlogEditor() {
   const [viewMode, setViewMode] = useState<"list" | "add" | "edit">("list");
-  const [editItem, setEditItem] = useState<any | null>(null);
+  const [editItem, setEditItem] = useState<NonNullable<React.ComponentProps<typeof CreateBlogs>["initialValues"]> | null>(null);
 
   const handleAdd = () => {
     setEditItem(null);
     setViewMode("add");
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: NonNullable<React.ComponentProps<typeof CreateBlogs>["initialValues"]>) => {
     setEditItem(item);
     setViewMode("edit");
   };

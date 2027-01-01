@@ -31,7 +31,7 @@ const paths: Record<string, string[]> = {
 };
 export const canVisit = (
   path: string,
-  role = localStorage.getItem("userType") || "",
+  role = sessionStorage.getItem("userType") || "",
 ) =>
   role === "admin" ||
   Boolean(

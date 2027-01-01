@@ -51,6 +51,17 @@ async function run() {
     }
     if (!c) throw Error("MySQL unavailable");
     await c.query("CREATE DATABASE clinic_test");
+    if (process.argv[2]==="--verify-backup") {
+      if(!windows)throw Error("Windows backups only");
+      const fd=fs.openSync(process.argv[3],"r");
+      try{
+        const restore=spawnSync("mysql",["--no-defaults","--protocol=PIPE","--socket="+pipe,"--user=root","--binary-mode","clinic_test"],{windowsHide:true,stdio:[fd,"ignore","ignore"]});
+        if(restore.status!==0)throw Error("Restore failed");
+      } finally {fs.closeSync(fd)}
+      for(const table of ["users","appointments","patients","clinic_invoices","clinic_catalog"])
+        await c.query("SELECT 1 FROM clinic_test.?? LIMIT 1",[table]);
+      return;
+    }
     const env = {
       ...process.env,
       DB_NAME: "clinic_test",

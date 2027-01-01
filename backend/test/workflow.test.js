@@ -343,6 +343,23 @@ test(
         await call("/clinic/dues");
       },
     );
+
+    await t.test("reviews, tax configuration and supplier returns",async()=>{
+     const {feedbackId}=await call("/feedback/createFeedback","POST",{message:"Nice",rating:5},201);
+     assert.equal((await call("/feedback/getfeedbacks")).length,0);
+     assert.equal((await call("/manage/reviews"))[0].id,feedbackId);
+     await call("/manage/reviews/feedback/"+feedbackId,"POST",{approve:true});
+     assert.equal((await call("/feedback/getfeedbacks")).length,1);
+     await call("/manage/profile","PUT",{name:"Demo",rate:5},400);
+     const cfg=await call("/manage/profile","PUT",{name:"Demo",rate:5,registration:"TEST"});
+     assert.equal(require("../lib/profile").tax(1050,cfg),"0.53");
+     await call("/manage/profile","PUT",{name:"Clinic",rate:0});
+     const [batch]=await call("/clinic/batches");
+     const adjustment={batch_id:batch.id,movement:"Supplier return",qty:1,reference:"Sample"};
+     await call("/clinic/stock-log","POST",adjustment);
+     await call("/clinic/stock-log","POST",{...adjustment,qty:9999},409);
+     assert.equal((await call("/clinic/batches"))[0].stock,batch.stock-1);
+    });
     if (process.env.TEST_UI === "1")
       await t.test("Chrome checkout", async () =>
         require("./browser")("http://127.0.0.1:" + server.address().port),
@@ -368,6 +385,15 @@ test(
         await login(current_password, 401);
         token = (await login(newPassword, 202)).token;
         await call("/users/staff");
+ const password=newPassword;
+ const {secret}=await call("/users/mfa/setup","POST",{password});
+ const {TOTP}=require("otpauth");const totp=new TOTP({secret});const otp=totp.generate();
+ await call("/users/mfa/enable","POST",{password,otp});
+ await call("/users/staff","GET",undefined,401);
+ await login(password,403);
+ await call("/users/login","POST",{usernameOrEmail:"admin",password,otp},403);
+ token=(await call("/users/login","POST",{usernameOrEmail:"admin",password,otp:totp.generate({timestamp:Date.now()+30000})},202)).token;
+ assert.equal((await call("/users/mfa")).enabled,true);
       },
     );
   },

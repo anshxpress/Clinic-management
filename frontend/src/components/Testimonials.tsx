@@ -33,7 +33,7 @@ const Testimonials: React.FC = () => {
 
 const slidesCount = testimonials.length;
 
-const NextArrow: React.FC<any> = ({ className, style, onClick }) => {
+const NextArrow: React.FC<import("react-slick").CustomArrowProps> = ({ className, style, onClick }) => {
   return (
     <div
       className={className}                    // keep existing classes
@@ -43,7 +43,7 @@ const NextArrow: React.FC<any> = ({ className, style, onClick }) => {
   );
 };
 
-const PrevArrow: React.FC<any> = ({ className, style, onClick }) => {
+const PrevArrow: React.FC<import("react-slick").CustomArrowProps> = ({ className, style, onClick }) => {
   return (
     <div
       className={className}                   

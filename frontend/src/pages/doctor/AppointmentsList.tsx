@@ -4,7 +4,7 @@ import CreateEditAppointment from "../../components/doctor/CreateEditAppointment
 
 const AppointmentsList: React.FC = () => {
   const [view, setView] = useState("history");
-  const [currentAppointment, setCurrentAppointment] = useState<any>(null);
+  const [currentAppointment, setCurrentAppointment] = useState<import("../../utils").Appointment | null>(null);
 
   // Show create form
   const handleCreate = () => {
@@ -13,7 +13,7 @@ const AppointmentsList: React.FC = () => {
   };
 
   // Show edit form with appointment data
-  const handleEdit = (appointment: any) => {
+  const handleEdit = (appointment: import("../../utils").Appointment) => {
     setView("edit");
     setCurrentAppointment(appointment);
   };

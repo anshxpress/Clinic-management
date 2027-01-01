@@ -16,6 +16,11 @@ This package is for a fresh Linux server. It does not contain a live site, passw
 
 MySQL and the app use separate persistent volumes. Only Caddy publishes ports. The setup job uses a generated MySQL root password. The running app uses its own database account and signing key. The installer refuses to adopt unrelated database tables or a mismatched storage volume. Re-running the installer applies schema updates and preserves the existing owner password.
 
+Optional configuration in `deploy/private/site.env`:
+
+- `CLINIC_OWNER`: overrides the default initial username (`anshulgupta@admin`) before first installation.
+- `EMAIL_USER` and `EMAIL_PASS`: optional Gmail SMTP credentials to enable password reset emails; both default to empty (disabled).
+
 ## Operations
 
 From the extracted directory use the same Compose project and configuration for subsequent commands.
@@ -27,6 +32,14 @@ docker compose --env-file deploy/private/site.env -f deploy/compose.yaml stop
 docker compose --env-file deploy/private/site.env -f deploy/compose.yaml start
 ```
 
-Before updates, stop writes and take a consistent protected backup of the database, the files volume including its hidden configuration, and `deploy/private`. Keep the original volumes paired. Restore and verify a backup on an isolated server before using real records. Do not remove the volumes or replace the private directory. When updating, retain that directory and re-run the same installer with the original hostname. The password prompt runs on first installation only.
+Before updates (and on a regular schedule), stop writes (`stop app edge`) if a completely quiet snapshot is required, then run the backup script to dump MySQL, archive the `files` volume (including `.clinic.json` and `uploads/private`), copy `deploy/private`, and verify archive integrity and SHA-256 checksums:
+
+```bash
+bash deploy/backup.sh
+# Or store outside deploy/private/backups:
+bash deploy/backup.sh /path/to/protected-backups
+```
+
+Keep the original volumes paired and copy verified backups off-host to protected storage. Restore and verify a backup on an isolated server before using real records. Do not remove the volumes or replace the private directory. When updating, retain that directory and re-run the same installer with the original hostname. The password prompt runs on first installation only.
 
 Review staff permissions, server access, logs, backup retention, patient data handling and public website content before going live. HTTPS issuance, DNS and external access must be checked on the destination host.

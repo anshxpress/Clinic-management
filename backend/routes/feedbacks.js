@@ -9,12 +9,12 @@ const db = require('../db');
 router.post('/createFeedback', async (req, res) => {
         const { message, rating } = req.body;
 
-        if (!message || !rating) {
+        if (typeof message !== "string" || !message.trim() || message.length>2000 || !Number.isInteger(rating) || rating<1 || rating>5) {
                 return res.status(400).json({ error: 'message and rating are required' });
         }
 
         const sql = 'INSERT INTO feedbacks (message, rating, isActive) VALUES (?, ?, ?)';
-        const values = [message, Number(rating), 1];
+        const values = [message, Number(rating), 2];
 
         try {
                 const [result] = await db.promise().query(sql, values);
@@ -23,7 +23,7 @@ router.post('/createFeedback', async (req, res) => {
                         feedbackId: result.insertId
                 });
         } catch (err) {
-                console.error('Error inserting feedback:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: 'Failed to create feedback' });
         }
 });
@@ -39,15 +39,15 @@ router.get('/getfeedbacks', async (req, res) => {
             FROM 
                 feedbacks f
             WHERE 
-                f.isActive = 1
-            ORDER BY f.fId DESC
+                f.isActive = 3
+            ORDER BY f.fId DESC LIMIT 100
         `;
 
                 const [rows] = await db.promise().query(query);
                 res.status(200).json(rows);
         } catch (err) {
-                console.error('Error fetching feedbacks:', err);
-                // res.status(400).json(err);
+                console.error("Request failed", error.code || error.name);
+                // res.status(400).json({message:"Unable to process request"});
                 res.status(500).json({ error: "Failed to fetch feedbacks" });
         }
 });

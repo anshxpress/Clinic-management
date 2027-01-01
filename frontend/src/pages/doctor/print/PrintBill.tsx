@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { currency } from "../../../clinic/hooks";
 export type Bill = {
+  clinic?: {name:string;registration?:string;address?:string;phone?:string;rate:string}; tax?:string;
   number: string | null;
   issued_at: string;
   status: string;
@@ -48,7 +49,7 @@ const PrintBill = forwardRef<
         <span className="pill">{bill.status}</span>
       </div>
       <p>
-        Dr. Amardeep · {p.dr_name}
+        {bill.clinic?.name || "Clinic"} · {p.dr_name}<br/>{[bill.clinic?.address,bill.clinic?.phone,bill.clinic?.registration].filter(Boolean).join(" · ")}
         <br />
         {p.name} · Patient #{p.patient_id} · {p.mobile}
         <br />
@@ -98,7 +99,7 @@ const PrintBill = forwardRef<
       <div className="summary">
         <span>
           Subtotal {currency(bill.subtotal)} · Discount{" "}
-          {currency(bill.discount)}
+          {currency(bill.discount)} {Number(bill.tax)>0 && <>· Tax ({bill.clinic?.rate}%) {currency(bill.tax || 0)}</>}
         </span>
         <strong>Total {currency(bill.total)}</strong>
       </div>

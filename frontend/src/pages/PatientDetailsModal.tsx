@@ -1,3 +1,4 @@
+import {useCallback} from "react";
 import { useEffect, useState } from "react";
 import axiosInstance from "../utils/axiosInstace";
 
@@ -27,7 +28,7 @@ export default function PateintDetailsModal({onClose, blogId}: PatientDetailsMod
 
   const baseURL = import.meta.env.VITE_API_BASE_URL;
 
-  const fetchDetails = async () => {
+  const fetchDetails = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -39,11 +40,11 @@ export default function PateintDetailsModal({onClose, blogId}: PatientDetailsMod
     } finally {
       setLoading(false);
     }
-  };
+  },[blogId]);
 
   useEffect(() => {
     fetchDetails();
-  }, [blogId]);
+  }, [fetchDetails]);
 
   if (loading) {
     return (

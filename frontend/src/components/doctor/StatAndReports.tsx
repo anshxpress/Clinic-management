@@ -46,7 +46,7 @@ const StatAndReports = () => {
     to: getSunday(),
   });
 
-  const [chartData, setChartData] = useState<ChartData | any>({});
+  const [chartData, setChartData] = useState<ChartData | null>(null);
   let url = `appointment/stats/overview?from=${dateRange.from}&to=${dateRange.to}`;
 
   if (active === "appointments")
@@ -58,7 +58,7 @@ const StatAndReports = () => {
   if (active === "peak")
     url = `appointment/stats/peak-hours?from=${dateRange.from}&to=${dateRange.to}`;
 
-  const { data, loading, error } = useFetch(url, [active, dateRange]);
+  const { data, loading, error } = useFetch<ChartData>(url);
 
   useEffect(() => {
     if (data) {
@@ -70,7 +70,7 @@ const StatAndReports = () => {
     try {
       if (!dateStr) return "";
       return format(parseISO(dateStr), "dd MMM");
-    } catch (e) {
+    } catch {
       return dateStr;
     }
   };
@@ -105,9 +105,9 @@ const StatAndReports = () => {
         totalRevenue = 0,
         totalDiscount = 0,
         status = [],
-      } = chartData || {};
+      } = Array.isArray(chartData)?{}:chartData || {};
 
-      const pieData = status.map((s: any) => ({
+      const pieData = status.map((s) => ({
         name: s.status?.toLowerCase(),
         value: s.count,
       }));
@@ -147,7 +147,7 @@ const StatAndReports = () => {
                     : key.charAt(0).toUpperCase() + key.slice(1)
                 }
                 value={
-                  "₹" + Number(chartData?.[key] || 0).toLocaleString("en-IN")
+                  "₹" + Number((!Array.isArray(chartData) && chartData?.[key]) || 0).toLocaleString("en-IN")
                 }
                 color="border-blue-500"
               />
@@ -177,7 +177,7 @@ const StatAndReports = () => {
                   outerRadius="80%"
                   paddingAngle={5}
                 >
-                  {pieData.map((entry: any, i: number) => (
+                  {pieData.map((entry, i: number) => (
                     <Cell
                       key={i}
                       fill={
@@ -223,7 +223,7 @@ const StatAndReports = () => {
                   tickLine={false}
                 />
                 <Tooltip
-                  labelFormatter={formatDate}
+                  labelFormatter={label=>formatDate(String(label))}
                   contentStyle={{
                     borderRadius: "8px",
                     border: "none",
@@ -273,14 +273,14 @@ const StatAndReports = () => {
                   tickLine={false}
                 />
                 <Tooltip
-                  labelFormatter={formatDate}
+                  labelFormatter={label=>formatDate(String(label))}
                   contentStyle={{
                     borderRadius: "8px",
                     border: "none",
                     boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                   }}
-                  formatter={(value: any) => [
-                    `₹${value.toLocaleString()}`,
+                  formatter={(value) => [
+                    `₹${Number(value || 0).toLocaleString()}`,
                     "Revenue",
                   ]}
                 />
@@ -308,7 +308,7 @@ const StatAndReports = () => {
         "Sunday",
       ];
 
-      const rows = Array.isArray(chartData) ? chartData : [];
+      const rows = Array.isArray(chartData) ? chartData.filter(row=>"hour" in row) : [];
       const columns = new Map(
         rows.map((row) => [row.day + "-" + row.hour, Number(row.count)]),
       );

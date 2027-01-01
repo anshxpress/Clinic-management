@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import React, { useEffect, useState } from "react";
 import axiosInstance from "../utils/axiosInstace";
 
@@ -106,7 +107,7 @@ const BlogDetailsModal: React.FC<BlogDetailsModalProps> = ({
               <div
                 className="prose max-w-none text-gray-800"
                 dangerouslySetInnerHTML={{
-                  __html: blogDetails.blogtext,
+                  __html: DOMPurify.sanitize(blogDetails.blogtext, {USE_PROFILES:{html:true}, FORBID_TAGS:["style","form","input","img"], FORBID_ATTR:["style"]}),
                 }}
               />
             </>

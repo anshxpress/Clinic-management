@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import {isAxiosError} from "axios";
+import { useCallback, useEffect, useState } from "react";
 import axiosInstance from "./axiosInstace";
 
 interface FetchResult<T> {
@@ -8,12 +9,12 @@ interface FetchResult<T> {
   refetch: () => Promise<void>;
 }
 
-export function useFetch<T = any>(url: string, deps: any[] = []): FetchResult<T> {
+export function useFetch<T = unknown>(url: string): FetchResult<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const fetchData = async (controller?: AbortController) => {
+  const fetchData = useCallback(async (controller?: AbortController) => {
     if (!url) return;
     setLoading(true);
     setError(null);
@@ -22,8 +23,9 @@ export function useFetch<T = any>(url: string, deps: any[] = []): FetchResult<T>
       const response = await axiosInstance.get<T>(url, {
         signal: controller?.signal, 
       });
-      setData(response.data);
-    } catch (err: any) {
+      if(!controller?.signal.aborted)setData(response.data);
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {
         console.log("Fetch aborted:", url);
       } else {
@@ -31,9 +33,9 @@ export function useFetch<T = any>(url: string, deps: any[] = []): FetchResult<T>
         setError(err.response?.data?.message || err.message);
       }
     } finally {
-      setLoading(false);
+      if(!controller?.signal.aborted)setLoading(false);
     }
-  };
+  },[url]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,7 +44,7 @@ export function useFetch<T = any>(url: string, deps: any[] = []): FetchResult<T>
     return () => {
       controller.abort();
     };
-  }, [url, ...deps]);
+  }, [fetchData]);
 
   const refetch = async () => {
     const controller = new AbortController();

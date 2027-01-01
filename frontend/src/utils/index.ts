@@ -61,6 +61,7 @@ export interface ChartStatusItem {
 }
 
 export interface ChartOverviewData {
+ totalAppointments?:number;totalRevenue?:number;totalDiscount?:number;[key:string]:number|ChartStatusItem[]|undefined;
     status: ChartStatusItem[];
 }
 
@@ -83,9 +84,7 @@ export interface ChartPeakItem {
 // Union type for the chart data state which changes based on 'active' tab
 export type ChartData =
     | ChartOverviewData
-    | ChartAppointmentItem[]
-    | ChartRevenueItem[]
-    | ChartPeakItem[];
+    | (ChartAppointmentItem | ChartRevenueItem | ChartPeakItem)[];
 
 export type AppointmentStatus =
     | "Booked"

@@ -12,7 +12,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const landing = home(localStorage.getItem("userType") || "");
+  const landing = home(sessionStorage.getItem("userType") || "");
 
   useEffect(() => {
     drawer.current?.close();

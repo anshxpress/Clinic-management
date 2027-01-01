@@ -3,37 +3,20 @@ const router = express.Router();
 const db = require("../db");
 const fs = require("fs");
 const path = require("path");
-const { adminAuth } = require("../middleware/adminAuth");
-const multer = require("multer");
-const storage = multer.diskStorage({
-        destination: (req, file, cb) => {
-                let dest = "uploads/blogs";
-                cb(null, dest);
-        },
-        filename: (req, file, cb) => {
-                const ext = path.extname(file.originalname);
-                cb(null, Date.now() + ext);
-        },
-});
-const upload = multer({ storage });
-
-
-
-// getting all blogs
-// http://localhost:4000/blogs/allblogs
+const upload = require("../lib/images")("blogs");
 router.get("/allblogs", async (req, res) => {
 
         //pagination
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 50;
+        const page = Math.max(1,parseInt(req.query.page) || 1);
+        const limit = Math.max(1,Math.min(100,parseInt(req.query.limit) || 50));
         const search = req.query.search ? `%${req.query.search}%` : "%%";
         const offset = (page - 1) * limit;
+ try {
 
-        const [count] = await db.promise().query('SELECT COUNT(*) AS total FROM blogs WHERE isactive != 0 AND (title LIKE ? OR author LIKE ? OR category_name LIKE ?)', [search, search, search]);
+        const [count] = await db.promise().query('SELECT COUNT(*) AS total FROM blogs WHERE isactive = 1 AND (title LIKE ? OR author LIKE ? OR category_name LIKE ?)', [search, search, search]);
         const total = count[0].total;
         const totalPages = Math.ceil(total / limit);
-        try {
-                const [blogs] = await db.promise().query(`SELECT * FROM blogs WHERE isactive != 0 AND (title LIKE ? OR author LIKE ? OR category_name LIKE ?) ORDER BY created_on DESC LIMIT ? OFFSET ?`, [search, search, search, limit, offset]);
+                const [blogs] = await db.promise().query(`SELECT * FROM blogs WHERE isactive = 1 AND (title LIKE ? OR author LIKE ? OR category_name LIKE ?) ORDER BY created_on DESC LIMIT ? OFFSET ?`, [search, search, search, limit, offset]);
                 res.status(200).json({
                         blogs,
                         pagination: {
@@ -45,8 +28,8 @@ router.get("/allblogs", async (req, res) => {
                 });
         }
         catch (err) {
-                console.log(err);
-                res.status(400).json(err);
+                console.error("Request failed", log.code || log.name);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -56,15 +39,15 @@ router.get("/allblogs/:doctor_id", async (req, res) => {
         const { doctor_id } = req.params;
 
         //pagination
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 50;
+        const page = Math.max(1,parseInt(req.query.page) || 1);
+        const limit = Math.max(1,Math.min(100,parseInt(req.query.limit) || 50));
         const search = req.query.search ? `%${req.query.search}%` : "%%";
         const offset = (page - 1) * limit;
+ try {
 
         const [count] = await db.promise().query('SELECT COUNT(*) AS total FROM blogs WHERE isactive=1 AND (title LIKE ? OR author LIKE ? OR category_name LIKE ?) AND doctor_id=?', [search, search, search, doctor_id]);
         const total = count[0].total;
         const totalPages = Math.ceil(total / limit);
-        try {
                 const [blogs] = await db.promise().query(`SELECT * FROM blogs WHERE isactive=1 AND (title LIKE ? OR author LIKE ? OR category_name LIKE ?) AND doctor_id=? ORDER BY created_on DESC LIMIT ? OFFSET ?`, [search, search, search, doctor_id, limit, offset]);
                 res.status(200).json({
                         blogs,
@@ -76,8 +59,8 @@ router.get("/allblogs/:doctor_id", async (req, res) => {
                         }
                 });
         } catch (err) {
-                console.log(err);
-                res.status(400).json(err);
+                console.error("Request failed", log.code || log.name);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -98,12 +81,12 @@ router.post(
                         await db.promise().query(
                                 `
             insert into blogs(title,blogtext,author,tags,category_name,blog_img) values(?,?,?,?,?,?)`,
-                                [title, blogtext, author, tags, category_name, blog_img]
+                                [title, require("sanitize-html")(String(blogtext || "")), author, tags, category_name, blog_img]
                         );
                         res.status(201).json({ message: "Blog created successfully" });
                 } catch (err) {
-                        console.error("create-blog error:", err);
-                        res.status(500).json({ message: "Server error", error: err.message });
+                        console.error("Request failed", error.code || error.name);
+                        res.status(500).json({ message: "Server error" });
                 }
         }
 );
@@ -115,9 +98,9 @@ router.get("/blog/:id", async (req, res) => {
         try {
                 const [data] = await db
                         .promise()
-                        .query("select * from blogs where blogid = ?", [id]);
+                        .query("select * from blogs where isactive=1 and blogid = ?", [id]);
                 if (data.length === 0) {
-                        return res.status(404).json({ message: "Restaurant not found" });
+                        return res.status(404).json({ message: "Blog not found" });
                 }
                 const blog = data[0];
                 let blogImg = blog.blog_img
@@ -129,7 +112,7 @@ router.get("/blog/:id", async (req, res) => {
                 blog.blog_img = blogImg;
                 res.status(200).json(blog);
         } catch (err) {
-                console.log(err);
+                console.error("Request failed", log.code || log.name);
                 res.status(500).json({ message: "Server error" });
         }
 });
@@ -156,19 +139,18 @@ router.put(
                         }
                         let newBlogImg = existing[0].blog_img;
                         if (req.files?.blog_img) {
-                                console.log(req.files?.blog_img);
-                                newBlogImg = req.files.blog_img[0].path.replace(/\\/g, '/');
+                                                                newBlogImg = req.files.blog_img[0].path.replace(/\\/g, '/');
                         }
 
                         await db.promise().query(
                                 `UPDATE blogs SET 
             title = ?, blogtext = ?, author = ?,  tags = ?, category_name = ?, doctor_id = ?, blog_img = ? WHERE blogid = ?`,
-                                [title, blogtext, author, tags, category_name, doctor_id, newBlogImg, id]
+                                [title, require("sanitize-html")(String(blogtext || "")), author, tags, category_name, doctor_id, newBlogImg, id]
                         );
                         res.status(200).json({ message: "Blog updated successfully" });
                 } catch (err) {
-                        console.error("update-blog error:", err);
-                        res.status(500).json({ message: "Server error", error: err.message });
+                        console.error("Request failed", error.code || error.name);
+                        res.status(500).json({ message: "Server error" });
                 }
         }
 );
@@ -186,7 +168,7 @@ router.delete("/blog/:id", async (req, res) => {
                 }
                 res.status(200).json({ message: "Blog deleted" });
         } catch (err) {
-                console.error(err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ message: "Server error" });
         }
 });
@@ -195,14 +177,14 @@ router.delete("/blog/:id", async (req, res) => {
 //http://localhost:4000/blogs/active-blogs
 router.get("/active-blogs", async (req, res) => {
         //pagination
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 50;
+        const page = Math.max(1,parseInt(req.query.page) || 1);
+        const limit = Math.max(1,Math.min(100,parseInt(req.query.limit) || 50));
         const offset = (page - 1) * limit;
+ try {
 
         const [count] = await db.promise().query('SELECT COUNT(*) AS total FROM blogs WHERE isactive = 1');
         const total = count[0].total;
         const totalPages = Math.ceil(total / limit);
-        try {
                 const [blogs] = await db.promise().query(`SELECT * FROM blogs WHERE isactive=1 ORDER BY created_on DESC LIMIT ? OFFSET ?`, [limit, offset]);
                 res.status(200).json({
                         blogs,
@@ -215,7 +197,7 @@ router.get("/active-blogs", async (req, res) => {
                 });
         }
         catch (err) {
-                console.error(err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ message: "Server error" });
         }
 });
@@ -238,7 +220,7 @@ router.put("/activate/:id", async (req, res) => {
                 }
                 res.status(201).json({ Message: "Blog is activated" });
         } catch (err) {
-                console.error(err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ message: "Server error" });
         }
 });
@@ -261,7 +243,7 @@ router.put("/deactivate/:id", async (req, res) => {
                 }
                 res.status(201).json({ Message: "Blog is deactivated" });
         } catch (err) {
-                console.error(err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ message: "Server error" });
         }
 });

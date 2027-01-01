@@ -14,7 +14,7 @@ router.get('/showallcities', async (req, res) => {
                 res.status(200).json(response[0]);
         }
         catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -28,7 +28,7 @@ router.get("/showcitybyid/:city_id", async (req, res) => {
                         .query(`SELECT * FROM cities WHERE city_id = ?`,[city_id]);
                 res.status(200).json(response[0]);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -86,14 +86,14 @@ router.put("/deletecity/:city_id", async (req, res) => {
                 if (req.params.city_id) {
                         const response = await db
                                 .promise()
-                                .query(`update cities set isactive = 0 WHERE city_id = '${city_id}'`);
+                                .query(`update cities set isactive = 0 WHERE city_id = ?`, [city_id]);
                         res.status(200).json(response[0]);
                 }
                 else {
                         res.status(400).json({ message: "Request city_id not Found." });
                 }
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -135,7 +135,7 @@ router.put("/updatecity", async (req, res) => {
                         return res.status(500).json({ error: "Failed to update city. No rows affected." });
                 }
         } catch (err) {
-                console.error("Error updating city:", err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ error: "Error updating city", details: err.message });
         }
 });
@@ -210,7 +210,7 @@ router.get('/active', async (req, res) => {
                 const [rows] = await db.promise().query(`SELECT * FROM cities WHERE isactive = 1`);
                 res.status(200).json(rows);
         } catch (err) {
-                console.error('Error fetching active cities:', err);
+                console.error("Request failed", error.code || error.name);
                 res.status(500).json({ message: 'Failed to fetch active cities', error: err });
         }
 });

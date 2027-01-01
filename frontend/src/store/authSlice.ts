@@ -27,9 +27,9 @@ const initialState: AuthState = {
 export const restoreFromStorage = createAsyncThunk(
   "auth/restoreFromStorage",
   async (_, { dispatch }) => {
-    const rawToken = localStorage.getItem("token");
-    const rawUserId = localStorage.getItem("userid");
-    const rawUserType = localStorage.getItem("userType");
+    const rawToken = sessionStorage.getItem("token");
+    const rawUserId = sessionStorage.getItem("userid");
+    const rawUserType = sessionStorage.getItem("userType");
     if (!rawToken || !rawUserId || !rawUserType) return;
 
     try {
@@ -67,14 +67,14 @@ const authSlice = createSlice({
       state.userRole = action.payload.user.userType;
       state.loginStatus = true;
 
-      localStorage.setItem("token", action.payload.token);
-      localStorage.setItem("userid", String(action.payload.user.userId));
-      localStorage.setItem("userType", action.payload.user.userType);
+      sessionStorage.setItem("token", action.payload.token);
+      sessionStorage.setItem("userid", String(action.payload.user.userId));
+      sessionStorage.setItem("userType", action.payload.user.userType);
     },
     logout(state) {
       Object.assign(state, initialState);
       state.loginStatus = false;
-      localStorage.clear();
+      sessionStorage.clear();
     },
     setLoginStatus(state, action: PayloadAction<AuthState["loginStatus"]>) {
       state.loginStatus = action.payload;

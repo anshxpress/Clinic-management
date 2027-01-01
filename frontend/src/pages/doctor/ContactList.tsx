@@ -6,14 +6,14 @@ type ViewMode = "history" | "create" | "edit";
 
 const ContactList: React.FC = () => {
   const [view, setView] = useState<ViewMode>("history");
-  const [currentContact, setCurrentContact] = useState<any | null>(null);
+  const [currentContact, setCurrentContact] = useState<React.ComponentProps<typeof CreateEditContact>["contact"] | null>(null);
 
   const handleCreate = () => {
     setView("create");
     setCurrentContact(null);
   };
 
-  const handleEdit = (contact: any) => {
+  const handleEdit = (contact: React.ComponentProps<typeof CreateEditContact>["contact"]) => {
     setView("edit");
     setCurrentContact(contact);
   };

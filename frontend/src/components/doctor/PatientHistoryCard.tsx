@@ -12,7 +12,7 @@ const PatientHistoryCard: React.FC<PatientHistoryCardProps> = ({
   refreshTrigger,
 }) => {
   const navigate = useNavigate();
-  const [completedPatients, setCompletedPatients] = useState<any[]>([]);
+  const [completedPatients, setCompletedPatients] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -24,12 +24,12 @@ const PatientHistoryCard: React.FC<PatientHistoryCardProps> = ({
       // Assuming existing backend doesn't support specific filtering by status efficiently in list API
       // so we filter client-side for now based on the "latest" requirement.
       const response = await axiosInstance.get("appointment?limit=50&status=Completed");
-      const allAppointments = response.data.data;
+      const allAppointments:HistoryRow[] = response.data.data;
 
       if (Array.isArray(allAppointments)) {
         const sortedCompleted = allAppointments
-  .filter((appt: any) => appt.status === "Completed")
-          .sort((a: any, b: any) => {
+  .filter((appt) => appt.status === "Completed")
+          .sort((a, b) => {
             // Priority 1: Sort by updated_at (recently modified/completed)
             if (a.updated_at && b.updated_at) {
                 const updatedA = new Date(a.updated_at).getTime();
@@ -55,11 +55,11 @@ const PatientHistoryCard: React.FC<PatientHistoryCardProps> = ({
 
             // Fallback to just ID if dates are invalid or equal, assuming higher ID = newer
             if (isNaN(dateTimeA) || isNaN(dateTimeB)) {
-                 return b.appointment_id - a.appointment_id;
+                 return Number(b.appointment_id) - Number(a.appointment_id);
             }
             
             if (dateTimeA === dateTimeB) {
-                 return b.appointment_id - a.appointment_id;
+                 return Number(b.appointment_id) - Number(a.appointment_id);
             }
 
             return dateTimeB - dateTimeA;
@@ -144,3 +144,5 @@ if (loading) {
 };
 
 export default PatientHistoryCard;
+
+type HistoryRow=import("../../utils").Appointment & {updated_at?:string};

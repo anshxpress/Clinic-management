@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 interface PatientListProps {
   onAddClick: () => void;
-  onEditClick: (item: any) => void;
+  onEditClick: (item: PatientData) => void;
 }
 
 interface PatientData {
@@ -179,7 +179,7 @@ export default function PatientsList({
                           Edit
                         </button>
                         <button
-                          hidden={localStorage.getItem("userType")!=="admin"}
+                          hidden={sessionStorage.getItem("userType")!=="admin"}
                           onClick={() => setShowPopup(p.patient_id)}
                           className="bg-red-400 flex items-center justify-center !rounded-[9999px] w-[65px]"
                         >

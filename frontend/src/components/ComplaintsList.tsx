@@ -15,7 +15,7 @@ interface ComplaintData {
 }
 interface ComplaintListProps {
   onAddClick: () => void;
-  onEditClick: (item: any) => void;
+  onEditClick: (item: ComplaintData) => void;
 }
 
 const ComplaintsList = ({ onAddClick, onEditClick }: ComplaintListProps) => {
@@ -43,7 +43,7 @@ const ComplaintsList = ({ onAddClick, onEditClick }: ComplaintListProps) => {
 
   async function handleUpdateStatus(cid: number, status: string) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };

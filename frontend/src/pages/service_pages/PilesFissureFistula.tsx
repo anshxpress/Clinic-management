@@ -27,7 +27,7 @@ const PilesFissureFistula: React.FC = () => {
           new Date(a.created_on).getTime()
       );
       setRecentPosts(sorted.slice(0, 3));
-    } catch (error) {
+    } catch {
       // console.log not allowed
     }
   };

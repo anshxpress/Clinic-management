@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
 import {
@@ -82,7 +83,7 @@ export default function CreateBlogs({ onBack, initialValues }: CreateBlogsProps)
     values: typeof formInitial,
     { setSubmitting, setStatus }: FormikHelpers<typeof formInitial>
   ) => {
-    let data = new FormData();
+    const data = new FormData();
 
     data.append("title", values.title);
     data.append("author", values.author);
@@ -99,7 +100,7 @@ export default function CreateBlogs({ onBack, initialValues }: CreateBlogsProps)
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const headers: Record<string, string> = {
         "Content-Type": "multipart/form-data",
@@ -117,7 +118,8 @@ export default function CreateBlogs({ onBack, initialValues }: CreateBlogsProps)
       }
 
       onBack();
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       console.error(err);
       setStatus(err.response?.data?.message || "Save failed");
     } finally {

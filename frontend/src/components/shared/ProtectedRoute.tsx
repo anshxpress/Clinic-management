@@ -12,8 +12,8 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
   const { pathname } = useLocation();
-  const token = localStorage.getItem("token");
-  const usertype = localStorage.getItem("userType");
+  const token = sessionStorage.getItem("token");
+  const usertype = sessionStorage.getItem("userType");
   if (!token || !usertype) {
     return <Navigate to="/login" replace />;
   }

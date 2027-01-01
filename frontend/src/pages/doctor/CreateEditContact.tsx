@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import * as yup from "yup";
 import { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
@@ -44,7 +45,7 @@ const CreateEditContact = ({ mode, contact, onBack }: Props) => {
     }
   }, [mode, contact]);
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: typeof initialValues) => {
     try {
       if (mode === "create") {
         await axiosInstance.post("contact/createcontact", values);
@@ -57,7 +58,8 @@ const CreateEditContact = ({ mode, contact, onBack }: Props) => {
         toast.success("Contact updated successfully");
       }
       onBack();
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       toast.error(err.response?.data?.message || "Something went wrong");
     }
   };

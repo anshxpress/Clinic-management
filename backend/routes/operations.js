@@ -121,9 +121,9 @@ action("/expenses", finance, async (c, b, req) => {
   });
   return r.insertId;
 });
-action("/batches", pharmacy, async (c, b) => {
+action("/batches", pharmacy, async (c, b, req) => {
   const [[item]] = await c.query(
-    "SELECT id FROM clinic_catalog WHERE id=? AND active=1 AND kind='medicine' FOR UPDATE",
+    "SELECT id,cost FROM clinic_catalog WHERE id=? AND active=1 AND kind='medicine' FOR UPDATE",
     [id(b.item_id)],
   );
   check(
@@ -138,7 +138,19 @@ action("/batches", pharmacy, async (c, b) => {
     stock: id(b.stock),
     received: id(b.stock),
   });
+  await c.query("INSERT INTO clinic_stock_log(batch_id,movement,qty,unit_cost,reference,actor) VALUES(?,?,?,?,?,?)",[r.insertId,"Receipt",id(b.stock),rupees(money(b.unit_cost || item.cost || 0)),field(b.reference,100),req.admin.userid]);
   return r.insertId;
+});
+list("/stock-log",pharmacy,"SELECT m.*,b.batch,b.supplier,i.name FROM clinic_stock_log m JOIN clinic_batches b ON m.batch_id=b.id JOIN clinic_catalog i ON i.id=b.item_id ORDER BY m.id DESC LIMIT 500");
+action("/stock-log",pharmacy,async(c,b,req)=>{
+ const qty=id(b.qty);
+ const [[batch]]=await c.query("SELECT * FROM clinic_batches WHERE id=? FOR UPDATE",[id(b.batch_id)]);
+ check(batch&&batch.stock>=qty,"Select an available batch with enough units",409);
+ check(["Supplier return","Write-off"].includes(b.movement),"Invalid stock movement");
+ const [[receipt]]=await c.query("SELECT unit_cost FROM clinic_stock_log WHERE batch_id=? AND movement='Receipt' LIMIT 1",[batch.id]);
+ await c.query("UPDATE clinic_batches SET stock=stock-? WHERE id=?",[qty,batch.id]);
+ const [r]=await c.query("INSERT INTO clinic_stock_log(batch_id,movement,qty,unit_cost,reference,actor) VALUES(?,?,?,?,?,?)",[batch.id,b.movement,-qty,receipt?.unit_cost??null,field(b.reference,100,true),req.admin.userid]);
+ return r.insertId;
 });
 action("/schedule", admin, async (c, b) => {
   const [[doc]] = await c.query(

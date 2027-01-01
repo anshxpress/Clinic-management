@@ -1,3 +1,4 @@
+import {isAxiosError} from "axios";
 import Breadcrumb from "../components/Breadcrumb";
 import { useEffect, useState } from "react";
 import axiosInstance from "../utils/axiosInstace";
@@ -49,7 +50,7 @@ export default function Blogs() {
     try {
       setLoading(true);
 
-      const params: Record<string, any> = { page, limit };
+      const params: Record<string, string|number> = { page, limit };
       if (query && query.trim() !== "") {
         params.query = query.trim();
       }
@@ -59,7 +60,7 @@ export default function Blogs() {
         signal,
       });
 
-      const { blogs, pagination }: any = response.data;
+      const { blogs, pagination } = response.data;
 
       if (!signal.aborted) {
         setBlogs(blogs);
@@ -68,9 +69,10 @@ export default function Blogs() {
         setCurrentPage(pagination.currentPage);
         setError(null);
       }
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       if (err.name === "CanceledError") return;
-      setError(err);
+      setError(err.message);
     } finally {
       if (!signal.aborted) setLoading(false);
     }

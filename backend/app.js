@@ -5,6 +5,12 @@ const admin = require("./middleware/adminAuth");
 const app = express();
 if (!process.env.JWT_SECRET) throw new Error("Set JWT_SECRET");
 app.disable("x-powered-by");
+app.set("query parser","simple");
+if (process.env.CLINIC_DOMAIN) app.set("trust proxy",1);
+const {rateLimit}=require("express-rate-limit");
+const publicLimit=rateLimit({windowMs:600000,limit:30,legacyHeaders:false,standardHeaders:"draft-7",message:{message:"Please try again later"}});
+app.use("/appointment/create-appointment-by-user",publicLimit);
+
 app.use(
   require("cors")({
     origin: (
@@ -24,6 +30,10 @@ app.use((req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
   next();
 });
+app.use("/uploads/testimonials",require("./lib/clinic").route(async(req,res,next)=>{
+ const [rows]=await db.promise().query("SELECT 1 FROM testimonials WHERE author_image=? AND is_active=1 LIMIT 1",["uploads/testimonials"+req.path]);
+ if(!rows.length)return res.sendStatus(404);next();
+}));
 for (const folder of ["blogs", "team", "testimonials"]) {
   app.use(
     "/uploads/" + folder,
@@ -42,6 +52,7 @@ app.use(
 );
 app.use("/clinic", admin.staff, require("./routes/operations"));
 app.use("/billing", admin.staff, require("./routes/billing"));
+app.use("/manage",admin,require("./routes/manage"));
 app.use("/settings", admin, require("./routes/settings"));
 for (const [name, file, publicPost] of [
   ["blogs", "blogs"],
@@ -61,7 +72,7 @@ for (const [name, file, publicPost] of [
       if (req.method === "GET" && !["contact", "complains"].includes(name))
         return next();
       if (req.method === "POST" && publicPost === req.path.toLowerCase())
-        return next();
+        return publicLimit(req,res,next);
       admin(req, res, next);
     },
     require("./routes/" + file),

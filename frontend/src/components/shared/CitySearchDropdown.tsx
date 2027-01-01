@@ -20,7 +20,8 @@ const CitySearchDropdown: React.FC<Props> = ({
   initialValue = "",
 }) => {
   const [, meta] = useField(name);
-  const { setFieldValue, values } = useFormikContext<any>();
+  const { setFieldValue, values } = useFormikContext<Record<string,string>>();
+ const currentCityId=values[name];
 
   const [cities, setCities] = useState<cityItem[]>([]);
   const [filteredCities, setFilteredCities] = useState<cityItem[]>([]);
@@ -40,10 +41,10 @@ const CitySearchDropdown: React.FC<Props> = ({
         setCities(allCities);
         setFilteredCities(allCities);
 
-        const currentCityId = values[name];
+        
         if (currentCityId) {
           const matched = allCities.find(
-            (c: any) => c.city_id === currentCityId
+            (c: cityItem) => c.city_id === currentCityId
           );
           if (matched) {
             setSearchTerm(matched.cityname);
@@ -60,7 +61,7 @@ const CitySearchDropdown: React.FC<Props> = ({
     };
 
     fetchCities();
-  }, [name, values[name], initialValue]);
+  }, [currentCityId,initialValue]);
 
   useEffect(() => {
     if (searchTerm.trim() === "") {
@@ -74,8 +75,8 @@ const CitySearchDropdown: React.FC<Props> = ({
   }, [searchTerm, cities]);
 
   useEffect(() => {
-    const handleClickOutside = (event: any) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (event.target instanceof Node && dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsOpen(false);
       }
     };

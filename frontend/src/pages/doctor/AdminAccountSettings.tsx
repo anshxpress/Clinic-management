@@ -1,3 +1,5 @@
+import {isAxiosError} from "axios";
+import Security from "../../clinic/Security";
 import { useState } from "react";
 import { Page } from "../../clinic/components";
 import axiosInstance from "../../utils/axiosInstace";
@@ -8,10 +10,10 @@ const AdminAccountSettings = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const handlePasswordChange = async (e: any) => {
+  const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const userid = localStorage.getItem("userid");
+    const userid = sessionStorage.getItem("userid");
 
     if (!userid) {
       toast.error("User Id not found");
@@ -31,7 +33,7 @@ const AdminAccountSettings = () => {
       });
 
       if (res.status === 200) {
-        localStorage.clear();
+        sessionStorage.clear();
         window.location.assign("/login");
 
         // ✅ clear form after success
@@ -39,14 +41,16 @@ const AdminAccountSettings = () => {
         setNewPassword("");
         setConfirmPassword("");
       }
-    } catch (err: any) {
+    } catch (cause) {
+ const err = isAxiosError(cause) ? cause : {message:"Request failed",response:undefined,name:"Error",code:undefined};
       toast.error(err.response?.data?.message || "Failed to change password");
     }
   };
 
   return (
     <Page title="Account settings">
-      <article>
+      <Security />
+<article>
         <h2>Change password</h2>
         <form onSubmit={handlePasswordChange} className="account-password">
           <label>

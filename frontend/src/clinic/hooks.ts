@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import api from "../utils/axiosInstace";
 export const today = () =>
   new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-export const role = () => localStorage.getItem("userType") || "";
+export const role = () => sessionStorage.getItem("userType") || "";
 export const can = (...roles: string[]) =>
   role() === "admin" || roles.includes(role());
 export const currency = (n: string | number) =>

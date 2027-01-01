@@ -1,40 +1,24 @@
 const express = require("express");
-const multer = require("multer");
-const path = require("path");
+const upload = require("../lib/images")("testimonials");
 const db = require("../db");
 const router = express.Router();
-
-const storage = multer.diskStorage({
-        destination: function (req, file, cb) {
-                cb(null, "./uploads/testimonials");
-        },
-        filename: function (req, file, cb) {
-                cb(null, Date.now() + path.extname(file.originalname));
-        }
-});
-
-const upload = multer({ storage,limits:{fileSize:3*1024*1024,files:1},fileFilter:(req,file,cb)=>{
-  const type=path.extname(file.originalname).toLowerCase();
-  cb(null,[".jpeg",".jpg",".png",".webp"].includes(type)&&["image/jpeg","image/png","image/webp"].includes(file.mimetype));
-}});
-
 router.get("/showtestimonials", async (req, res) => {
         try {
                 const response = await db.promise().query(`SELECT * FROM testimonials WHERE is_active=1 `);
                 res.status(200).json(response[0]);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 })
 
 router.get("/showtestimonial/:id", async (req, res) => {
         try {
                 const { id } = req.params;
-                const query = `SELECT * from testimonials where testimonial_Id = ?`;
+                const query = `SELECT * from testimonials where is_active=1 and testimonial_Id = ?`;
                 const response = await db.promise().query(query, id);
                 res.status(200).json(response[0]);
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 })
 
@@ -44,7 +28,7 @@ router.post("/add", upload.single("author_image"), async (req, res) => {
                 if (!author_name || !author_designation || !testimonial_text || !rating) {
                         return res.status(400).json({ err: "All fields are required." });
                 }
-                if (rating < 1 || rating > 5) {
+                if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
                         return res.status(400).json({ err: "Rating must be between 1 and 5." });
                 }
                 const file_name = req.file ? req.file.filename : "default_author.png";
@@ -59,11 +43,11 @@ router.post("/add", upload.single("author_image"), async (req, res) => {
                 res.status(201).json({ message: "Testimonials added successfully." });
 
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
-// Doctore Detail Page Adding Review With isActive is 0;
+// Public submissions require moderation.
 router.post("/add-inactive", upload.single("author_image"), async (req, res) => {
     try {
         const { author_name, author_designation, testimonial_text, rating } = req.body;
@@ -72,7 +56,7 @@ router.post("/add-inactive", upload.single("author_image"), async (req, res) => 
             return res.status(400).json({ err: "All fields are required." });
         }
 
-        if (rating < 1 || rating > 5) {
+        if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
             return res.status(400).json({ err: "Rating must be between 1 and 5." });
         }
 
@@ -82,7 +66,7 @@ router.post("/add-inactive", upload.single("author_image"), async (req, res) => 
         const query = `
             INSERT INTO testimonials 
             (author_name, author_image, author_designation, testimonial_text, rating, is_active)
-            VALUES (?, ?, ?, ?, ?, 0)
+            VALUES (?, ?, ?, ?, ?, 2)
         `;
 
         const [result] = await db.promise().query(query, [
@@ -96,7 +80,7 @@ router.post("/add-inactive", upload.single("author_image"), async (req, res) => 
         res.status(201).json({ message: "Testimonials added with inactive status." });
 
     } catch (err) {
-        res.status(400).json(err);
+        res.status(400).json({message:"Unable to process request"});
     }
 });
 
@@ -128,7 +112,7 @@ router.put("/update/:testimonial_Id", upload.single("author_image"), async (req,
                 res.status(200).json({ message: "Testimonial updated successfully." });
 
         } catch (err) {
-                res.status(400).json(err);
+                res.status(400).json({message:"Unable to process request"});
         }
 });
 
@@ -145,7 +129,7 @@ router.put("/delete/:testimonial_Id", async (req, res) => {
                 res.status(200).json({ message: "Testimonial deleted successfully." });
 
         } catch (err) {
-                res.status(500).json(err);
+                res.status(500).json({message:"Unable to process request"});
         }
 });
 

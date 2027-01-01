@@ -8,7 +8,7 @@ export default function SettingsList() {
   const { pathname } = useLocation();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data, error, reload } = useResource<{ setting_id: number }[]>(
+  const { data, error, reload } = useResource<import("./SettingsForm").Setting[]>(
     id ? "settings/allsettings" : "",
   );
   const back = () => navigate("/settings");
